@@ -1,0 +1,292 @@
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* íconos propios (trazo) */
+const IC={menu:'M4 7h16M4 12h16M4 17h16',swap:'M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',plus:'M12 5v14M5 12h14',minus:'M5 12h14',x:'M6 6l12 12M18 6 6 18',chev:'M6 9l6 6 6-6',back:'M15 5l-7 7 7 7',
+cart:'M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L20.5 8H6.2M10 20.5h.01M17 20.5h.01',fork:'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1.5-3 4-3 7v3h3',receipt:'M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21zM9 8h6M9 12h6M9 16h3',bolt:'M13 3 5 14h6l-1 7 8-11h-6z',car:'M3 16v-3l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v3zM5 16v2.5h3V16M16 16v2.5h3V16M7 12.5h.01M17 12.5h.01',health:'M12 20s-8-4.5-8-10.5A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.5C20 15.5 12 20 12 20zM12 10v5M9.5 12.5h5',house:'M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6',gift:'M4 9h16v4H4zM5 13v8h14v-8M12 9v12M12 9C9 9 7.5 7.8 7.5 6.3A1.8 1.8 0 0 1 12 6zm0 0c3 0 4.5-1.2 4.5-2.7A1.8 1.8 0 0 0 12 6z',hand:'M12 12s-4.5-2.7-4.5-5.8A2.4 2.4 0 0 1 12 5a2.4 2.4 0 0 1 4.5 1.2C16.5 9.3 12 12 12 12zM3 15h4l3 1h4a1.5 1.5 0 0 1 0 3H8.5M3 21h11l6.5-3.6a1.5 1.5 0 0 0-1.3-2.7L15 16.5',kid:'M12 3.5a2.8 2.8 0 1 0 .01 0zM7 11.5l5-2.5 5 2.5M12 9v6.5M8.5 21l3.5-5.5 3.5 5.5',book:'M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v14',shirt:'M8 3 3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z',bus:'M5 4h14v13H5zM5 11h14M8 20v-3M16 20v-3M8 14.2h.01M16 14.2h.01',brush:'M7 3v18M17 3h-4v8h4zM15 11v10',scissors:'M6 4.5a2.5 2.5 0 1 0 .01 0zM6 14.5a2.5 2.5 0 1 0 .01 0zM8.2 8.2 20 18M8.2 15.8 20 6',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',phone:'M8 3h8v18H8zM11 18h2',paw:'M7 8.5a1.6 2 0 1 0 .01 0zM12 6a1.6 2 0 1 0 .01 0zM17 8.5a1.6 2 0 1 0 .01 0zM12 13c-3 0-5 3-5 5 0 1.5 1.5 2 2.5 2 1 0 1.5-.5 2.5-.5s1.5.5 2.5.5c1 0 2.5-.5 2.5-2 0-2-2-5-5-5z',dots:'M5 12h.01M12 12h.01M19 12h.01',coins:'M9 5.5a6 6 0 1 0 .01 0zM9 8.5v6M15.5 6a6 6 0 0 1 0 11.5',cash:'M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 .01 0zM6 10v4M18 10v4',bank:'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',wallet:'M3 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-3v3M16 13.5h.01',card:'M3 6h18v12H3zM3 10h18M7 15h3',piggy:'M5 11a7 6 0 0 1 13-2h2v4l-2 1v3h-3v-2H9v2H6v-3a6 6 0 0 1-1-3zM15 10h.01',tag:'M3 12V4h8l10 10-8 8zM7.5 8h.01',users:'M9 4.5a3 3 0 1 0 .01 0zM3 20c.7-3.4 3-5.3 6-5.3s5.3 1.9 6 5.3M16 4.7a3 3 0 0 1 0 5.8M18 14.9c1.8.6 2.9 2.2 3.3 5.1',gear:'M12 9a3 3 0 1 0 .01 0zM12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1'};
+$('#defs').innerHTML=Object.entries(IC).map(([k,d])=>`<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${d}"/></symbol>`).join('');
+const icon=(k,cls='i')=>`<svg class="${cls}"><use href="#i-${IC[k]?k:'dots'}"/></svg>`;
+const CAT_ICONS=['cart','fork','receipt','bolt','car','bus','health','house','gift','hand','kid','book','shirt','brush','scissors','star','phone','paw','coins','tag','piggy','dots','plus'];
+const ACC_ICONS=['cash','bank','wallet','card','piggy','hand','coins'];
+const COLS=['#e8508a','#f28c38','#e5a800','#3aa7d9','#7a6cf0','#00a86b','#e5484d','#9a6b4f','#2fb5a3','#5b7bd5','#c05bd1','#6b8e23','#64748b','#0f3d2e'];
+const mk=a=>a.map(([id,n,i,c])=>({id,n,i,c}));
+const DEF={moneda:'UYU',miembros:['Yo'],
+ gasto:mk([['comida','Comida','cart','#e8508a'],['rest','Restaurantes','fork','#2fb5a3'],['facturas','Facturas','receipt','#e5a800'],['coche','Coche','car','#64748b'],['salud','Salud','health','#e5484d'],['casa','Casa','house','#3aa7d9'],['regalos','Regalos','gift','#c05bd1'],['ofrenda','Ofrenda','hand','#5b7bd5'],['hijos','Hijos','kid','#f28c38'],['educ','Educación','book','#7a6cf0'],['ropa','Ropa','shirt','#9a6b4f'],['transp','Transporte','bus','#6b8e23'],['higiene','Higiene','brush','#00a86b'],['otros','Otros','dots','#0f3d2e']]),
+ ingreso:mk([['sueldo','Sueldo','coins','#00a86b'],['ofrenda_i','Ofrenda','hand','#5b7bd5'],['otros_i','Otros ingresos','plus','#2fb5a3']]),
+ cuentas:[{id:'efectivo',n:'Efectivo',i:'cash',mon:'UYU',ini:0},{id:'ofrendas',n:'Ofrendas',i:'hand',mon:'UYU',ini:0}]};
+const CFG=window.GASTOS_CONFIG||{};
+const hasCloud=!!(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase);
+let sb=null,mode='local',fam=null,me=null,chan=null,flushing=false;
+let movs={},cfg=structuredClone(DEF),outbox=[],month=null;
+const ui={t:'gasto',g:'cat',acct:null,open:{},lastMem:null,theme:'auto'};
+
+/* utilidades */
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const key=()=>mode==='cloud'&&fam?'gf.nube.'+fam.id:'gf.local';
+const persist=()=>lsSet(key(),{movs,cfg,outbox,fam:mode==='cloud'?fam:null});
+const restore=()=>{const o=lsGet(key(),null);movs=o?.movs||{};cfg=normCfg(o?.cfg);outbox=o?.outbox||[]};
+const saveUi=()=>lsSet('gf.ui',{g:ui.g,acct:ui.acct,lastMem:ui.lastMem,theme:ui.theme});
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dkey(new Date());
+const pdate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d||1)};
+const mshift=(k,n)=>{const d=pdate(k+'-01');d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const mname=(k,long)=>pdate(k+'-01').toLocaleDateString('es-UY',long?{month:'long',year:'numeric'}:{month:'long'});
+const fmt=(n,c)=>{try{return new Intl.NumberFormat('es-UY',{style:'currency',currency:c==='USD'?'USD':'UYU',maximumFractionDigits:2,minimumFractionDigits:0}).format(n)}catch(e){return(c==='USD'?'US$ ':'$ ')+n}};
+const dlab=s=>{if(s===today())return'Hoy';const y=new Date();y.setDate(y.getDate()-1);if(s===dkey(y))return'Ayer';return pdate(s).toLocaleDateString('es-UY',{weekday:'long',day:'numeric',month:'long'})};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const sid=n=>(n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'').slice(0,16)||'c')+'_'+Math.random().toString(36).slice(2,5);
+const parseAmt=s=>{s=String(s).trim().replace(/\s|\$|US/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/\.\d{3}$/.test(s)&&!/\.\d{1,2}$/.test(s))s=s.replace(/\./g,'');else s=s.replace(/,/g,'');const n=Number(s);return isFinite(n)&&n>0?Math.round(n*100)/100:null};
+const normList=(a,d,icons)=>Array.isArray(a)&&a.length?a.filter(x=>x&&x.id&&x.n).map(x=>({id:String(x.id).slice(0,40),n:String(x.n).slice(0,30),i:IC[x.i]?x.i:'dots',c:/^#[0-9a-f]{6}$/i.test(x.c||'')?x.c:'#64748b',mon:x.mon==='USD'?'USD':'UYU',ini:Number(x.ini)||0})):structuredClone(d);
+function normCfg(c){c=c||{};return{moneda:c.moneda==='USD'?'USD':'UYU',miembros:Array.isArray(c.miembros)&&c.miembros.length?c.miembros.map(x=>String(x).slice(0,30)):['Yo'],gasto:normList(c.gasto,DEF.gasto),ingreso:normList(c.ingreso,DEF.ingreso),cuentas:normList(c.cuentas,DEF.cuentas)}}
+const catOf=(t,id)=>cfg[t]?.find(c=>c.id===id)||{id,n:id||'Sin categoría',i:'dots',c:'#64748b'};
+const accOf=id=>cfg.cuentas.find(a=>a.id===id)||{id,n:id||'Cuenta',i:'wallet',mon:'UYU',ini:0};
+const clean=r=>({tipo:['gasto','ingreso','transferencia'].includes(r.tipo)?r.tipo:'gasto',monto:Number(r.monto),monto_destino:r.monto_destino?Number(r.monto_destino):null,moneda:r.moneda==='USD'?'USD':'UYU',categoria:r.categoria?String(r.categoria):null,cuenta:String(r.cuenta||''),cuenta_destino:r.cuenta_destino?String(r.cuenta_destino):null,quien:String(r.quien||''),fecha:String(r.fecha).slice(0,10),nota:String(r.nota||''),creado:String(r.creado||''),editado:r.editado||null});
+const setSync=(on,t)=>{$('#sync').classList.toggle('on',on);$('#sync').lastElementChild.textContent=t};
+let tT;const toast=(msg,undo)=>{$('#tmsg').textContent=msg;const b=$('#tbtn');b.hidden=!undo;b.onclick=()=>{undo();hideT()};$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(hideT,undo?6000:2600)};
+const hideT=()=>$('#toast').classList.remove('on');
+const applyTheme=()=>{const r=document.documentElement;if(ui.theme==='auto')r.removeAttribute('data-theme');else r.dataset.theme=ui.theme};
+
+/* sincronización: cola de cambios que sube cuando hay conexión */
+const statusTxt=()=>{if(mode!=='cloud')return setSync(false,'En este equipo');if(!navigator.onLine)return setSync(false,outbox.length?`Sin conexión · ${outbox.length}`:'Sin conexión');setSync(!outbox.length,outbox.length?`Subiendo ${outbox.length}`:'Al día')};
+const flush=async()=>{if(mode!=='cloud'||flushing||!navigator.onLine)return statusTxt();flushing=true;statusTxt();
+  try{while(outbox.length){const op=outbox[0];let r;
+    if(op.op==='put')r=await sb.from('movimientos').upsert({id:op.id,familia_id:fam.id,...op.m,editado:op.m.editado||null,creado:op.m.creado||new Date().toISOString()});
+    else if(op.op==='del')r=await sb.from('movimientos').delete().eq('id',op.id);
+    else r=await sb.from('familias').update({ajustes:op.c}).eq('id',fam.id);
+    if(r.error){if(/fetch|network|Failed|timeout/i.test(r.error.message||''))break;toast('Un cambio no se pudo guardar: '+r.error.message)}
+    outbox.shift();persist()}}catch(e){}finally{flushing=false;statusTxt();renderList()}};
+const queue=op=>{outbox=outbox.filter(o=>op.op==='cfg'?o.op!=='cfg':o.id!==op.id);outbox.push(op);persist();flush()};
+addEventListener('online',flush);addEventListener('offline',statusTxt);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='cloud'){flush();pull()}});
+const putMov=(id,m)=>{movs[id]=m;persist();render();if(mode==='cloud')queue({op:'put',id,m})};
+const delMov=id=>{delete movs[id];persist();render();if(mode==='cloud')queue({op:'del',id})};
+const putCfg=()=>{persist();render();if(mode==='cloud')queue({op:'cfg',c:cfg})};
+const applyFam=f=>{fam={id:f.id,nombre:f.nombre,codigo:f.codigo};cfg=normCfg(f.ajustes)};
+const pull=async()=>{if(mode!=='cloud'||!navigator.onLine)return;
+  const[fr,mr]=await Promise.all([sb.from('familias').select('*').eq('id',fam.id).maybeSingle(),sb.from('movimientos').select('*').eq('familia_id',fam.id).order('fecha',{ascending:false}).limit(10000)]);
+  if(fr.data&&!outbox.some(o=>o.op==='cfg'))applyFam(fr.data);
+  if(mr.data){const n={};for(const r of mr.data)n[r.id]=clean(r);for(const o of outbox){if(o.op==='put')n[o.id]=o.m;if(o.op==='del')delete n[o.id]}movs=n}
+  persist();render();statusTxt()};
+const listen=()=>{if(chan)sb.removeChannel(chan);
+  chan=sb.channel('fam-'+fam.id)
+   .on('postgres_changes',{event:'*',schema:'public',table:'movimientos',filter:'familia_id=eq.'+fam.id},p=>{const id=p.new?.id||p.old?.id;if(outbox.some(o=>o.id===id))return;if(p.eventType==='DELETE')delete movs[id];else movs[id]=clean(p.new);persist();render()})
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'familias',filter:'id=eq.'+fam.id},p=>{if(!outbox.some(o=>o.op==='cfg')){applyFam(p.new);persist();render()}})
+   .subscribe(s=>{if(s==='SUBSCRIBED')pull()})};
+
+/* entrada */
+const gate=step=>{$('#gate').hidden=!step;document.body.classList.toggle('gated',!!step);$('#g-login').hidden=step!=='login';$('#g-fam').hidden=step!=='fam'};
+const startLocal=()=>{mode='local';fam=null;restore();gate(null);render();statusTxt()};
+const startCloud=f=>{mode='cloud';fam={id:f.id};restore();applyFam(f);
+  const loc=lsGet('gf.local',null);
+  if(loc?.movs&&Object.keys(loc.movs).length&&!lsGet('gf.local.subido',false)){for(const[id,m]of Object.entries(loc.movs)){movs[id]=m;outbox.push({op:'put',id,m})}lsSet('gf.local.subido',true);toast('Subiendo lo que tenías en este equipo')}
+  persist();gate(null);render();listen();flush()};
+const afterLogin=async()=>{try{const{data,error}=await sb.from('familia_usuarios').select('familia_id, familias(*)').eq('user_id',me.id).order('unido').limit(1);if(error)throw error;
+  const f=data?.[0]?.familias;if(f){lsSet('gf.fam',f.id);startCloud(f)}else gate('fam')}
+  catch(e){const id=lsGet('gf.fam',null),o=id&&lsGet('gf.nube.'+id,null);if(o?.fam){startCloud({...o.fam,ajustes:o.cfg})}else{toast('No hay conexión. Probá de nuevo.');gate('login')}}};
+$('#loginf').onsubmit=async e=>{e.preventDefault();const email=$('#email').value.trim();if(!email)return;const b=$('#loginf .btn');b.disabled=true;
+  const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});b.disabled=false;
+  if(error){toast(/rate|seconds/i.test(error.message)?'Esperá un minuto y probá de nuevo':'No se pudo enviar: '+error.message);return}
+  $('#g-sent').hidden=false;toast('Enlace enviado a '+email)};
+$('#otpf').onsubmit=async e=>{e.preventDefault();const{error}=await sb.auth.verifyOtp({email:$('#email').value.trim(),token:$('#otp').value.trim(),type:'email'});if(error)toast('Código incorrecto o vencido')};
+$('#local').onclick=()=>{lsSet('gf.modo','local');startLocal()};
+$('#createf').onsubmit=async e=>{e.preventDefault();const loc=lsGet('gf.local',null);
+  const{data,error}=await sb.rpc('crear_familia',{p_nombre:$('#fname').value.trim()||'Mi familia',p_ajustes:normCfg(loc?.cfg)});
+  if(error)return toast('No se pudo crear: '+error.message);lsSet('gf.fam',data.id);startCloud(data);toast('Familia creada. Invitá a los demás desde el menú.')};
+$('#joinf').onsubmit=async e=>{e.preventDefault();const{data,error}=await sb.rpc('unirse_familia',{p_codigo:$('#fcode').value.trim()});
+  if(error)return toast(/codigo_invalido/.test(error.message)?'Ese código no existe':'No se pudo unir: '+error.message);lsSet('gf.fam',data.id);startCloud(data);toast('Te uniste a '+data.nombre)};
+const logout=async()=>{if(chan)sb.removeChannel(chan);chan=null;await sb?.auth.signOut();mode='local';fam=null;movs={};lsSet('gf.modo',null);lsSet('gf.fam',null);closeDlg();gate('login')};
+$('#logout1').onclick=logout;
+
+/* cálculos */
+const all=()=>Object.entries(movs).filter(([,m])=>m&&m.fecha&&m.monto>0);
+const curMon=()=>ui.acct?accOf(ui.acct).mon:cfg.moneda;
+/* aporte de un movimiento a la vista (cuenta elegida o todas), en la moneda de la vista */
+const flow=m=>{const mon=curMon();
+  if(m.tipo==='transferencia'){if(!ui.acct)return null;if(m.cuenta===ui.acct)return{t:'gasto',v:m.monto,tr:1};if(m.cuenta_destino===ui.acct)return{t:'ingreso',v:m.monto_destino||m.monto,tr:1};return null}
+  if(ui.acct&&m.cuenta!==ui.acct)return null;if(m.moneda!==mon)return null;return{t:m.tipo,v:m.monto}};
+const saldo=a=>{let s=a.ini||0;for(const[,m]of all()){if(m.tipo==='transferencia'){if(m.cuenta===a.id)s-=m.monto;if(m.cuenta_destino===a.id)s+=m.monto_destino||m.monto}else if(m.cuenta===a.id)s+=m.tipo==='ingreso'?m.monto:-m.monto}return s};
+
+/* render principal */
+const render=()=>{renderTop();renderHome();renderList()};
+const renderTop=()=>{if(!month)month=today().slice(0,7);
+  $('#mprev').textContent=mname(mshift(month,-1));$('#mnext').textContent=mname(mshift(month,1));$('#mcur').textContent=mname(month,month.slice(0,4)!==today().slice(0,4));
+  const a=ui.acct&&accOf(ui.acct);$('#acctl').textContent=a?`${a.n} · ${fmt(saldo(a),a.mon)}`:'Todas las cuentas'};
+const renderHome=()=>{const mon=curMon(),inM=all().filter(([,m])=>m.fecha.startsWith(month));let ti=0,to=0,n=0,other=0;const by={};
+  for(const[,m]of inM){const f=flow(m);if(!f){if(m.tipo!=='transferencia'&&m.moneda!==mon&&(!ui.acct||m.cuenta===ui.acct))other++;continue}n++;if(f.t==='ingreso')ti+=f.v;else to+=f.v;
+    if(f.t===ui.t){const k=f.tr?'__tr':m.categoria;by[k]=(by[k]||0)+f.v}}
+  $('#tin').textContent=fmt(ti,mon);$('#tout').textContent=fmt(to,mon);$('#tcount').textContent=(n?`${n} movimiento${n>1?'s':''}`:'Sin movimientos')+(other?` · ${other} en otra moneda`:'');
+  const tot=ui.t==='gasto'?to:ti,cats=cfg[ui.t];
+  const segs=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({v,c:k==='__tr'?'#94a3a0':catOf(ui.t,k).c}));
+  const R=48,C=2*Math.PI*R;let off=0,h=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/>`;
+  if(tot>0)for(const s of segs){const len=s.v/tot*C;h+=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${s.c}" stroke-width="14" stroke-dasharray="${Math.max(len-.6,.3).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;off+=len}
+  $('#ring').innerHTML=h;
+  const list=[...cats];for(const k of Object.keys(by))if(k!=='__tr'&&!cats.some(c=>c.id===k))list.push(catOf(ui.t,k));
+  list.sort((a,b)=>(by[b.id]||0)-(by[a.id]||0));
+  $('#hcats').innerHTML=list.map(c=>{const v=by[c.id]||0;return`<button class="cat${v?'':' zero'}" data-c="${esc(c.id)}" aria-label="Anotar en ${esc(c.n)}"><span class="dot" style="background:${c.c}">${icon(c.i)}</span><span class="n">${esc(c.n)}</span><span class="p">${v?Math.round(v/tot*100)+'% · '+esc(fmt(v,mon)):'—'}</span></button>`}).join('')
+   +(by.__tr?`<div class="cat"><span class="dot" style="background:#94a3a0">${icon('swap')}</span><span class="n">Transferencias</span><span class="p">${esc(fmt(by.__tr,mon))}</span></div>`:'');
+  const b=ti-to;$('#bal').textContent=`Balance ${b<0?'−':''}${fmt(Math.abs(b),mon)}`;$('#bal').className=b>=0?'pos':''};
+$('#hcats').onclick=e=>{const b=e.target.closest('[data-c]');if(b)openAdd(ui.t,{categoria:b.dataset.c})};
+$$('#v-home .seg button').forEach(b=>b.onclick=()=>{ui.t=b.dataset.t;$$('#v-home .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderHome()});
+$('#ctr').onclick=()=>show('v-list');
+
+const renderList=()=>{const mon=curMon(),q=$('#q').value.trim().toLowerCase();
+  let rows=all().filter(([,m])=>m.fecha.startsWith(month)&&(m.tipo==='transferencia'?(!ui.acct||m.cuenta===ui.acct||m.cuenta_destino===ui.acct):(!ui.acct||m.cuenta===ui.acct)));
+  if(q)rows=rows.filter(([,m])=>[m.nota,m.quien,m.categoria&&catOf(m.tipo,m.categoria).n,accOf(m.cuenta).n].join(' ').toLowerCase().includes(q));
+  rows.sort((a,b)=>b[1].fecha.localeCompare(a[1].fecha)||String(b[1].creado).localeCompare(String(a[1].creado)));
+  if(!rows.length){$('#groups').innerHTML=`<div class="empty">${q?'Nada coincide con la búsqueda.':'No hay movimientos en '+esc(mname(month))+'. Tocá − para anotar un gasto.'}</div>`;return}
+  const groups=new Map();
+  for(const r of rows){const m=r[1];const k=ui.g==='dia'?m.fecha:(m.tipo==='transferencia'?'t:':m.tipo[0]+':')+(m.categoria||'');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
+  const gs=[...groups.entries()].map(([k,rs])=>{let s=0;for(const[,m]of rs){const f=flow(m);if(f)s+=f.t==='ingreso'?f.v:-f.v}return{k,rs,s}});
+  if(ui.g==='cat')gs.sort((a,b)=>Math.abs(b.s)-Math.abs(a.s));
+  $('#groups').innerHTML=gs.map(({k,rs,s})=>{const m0=rs[0][1];let head;
+    if(ui.g==='dia')head=`<span class="nm">${esc(dlab(k))} <span class="badge">${rs.length}</span></span>`;
+    else if(m0.tipo==='transferencia')head=`<span class="dot sm" style="background:#94a3a0">${icon('swap')}</span><span class="nm">Transferencias <span class="badge">${rs.length}</span></span>`;
+    else{const c=catOf(m0.tipo,m0.categoria);head=`<span class="dot sm" style="background:${c.c}">${icon(c.i)}</span><span class="nm">${esc(c.n)} <span class="badge">${rs.length}</span></span>`}
+    const open=ui.open[k]??(ui.g==='dia'||!!q);
+    return`<div class="grp${open?' open':''}" data-k="${esc(k)}"><button class="gh" aria-expanded="${open}">${head}<span class="amt ${s>=0?'in':'out'}">${s<0?'−':''}${esc(fmt(Math.abs(s),mon))}</span>${icon('chev','i chev')}</button><div class="items">${rs.map(([id,m])=>item(id,m)).join('')}</div></div>`}).join('')};
+const item=(id,m)=>{const pend=outbox.some(o=>o.id===id);let title,cls,icn,col;
+  if(m.tipo==='transferencia'){title=`${accOf(m.cuenta).n} → ${accOf(m.cuenta_destino).n}`;cls='tr';icn='swap';col='#94a3a0'}
+  else{const c=catOf(m.tipo,m.categoria);title=c.n;cls=m.tipo==='ingreso'?'in':'out';icn=c.i;col=c.c}
+  const sub=[ui.g==='cat'?dlab(m.fecha):'',m.nota,m.quien,m.tipo!=='transferencia'&&cfg.cuentas.length>1&&!ui.acct?accOf(m.cuenta).n:'',pend?'por subir':''].filter(Boolean).join(' · ');
+  return`<button class="it" data-id="${esc(id)}"><span class="dot sm" style="background:${col}">${icon(icn)}</span><span class="tx"><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="amt ${cls}">${m.tipo==='gasto'?'−':''}${esc(fmt(m.monto,m.moneda))}</span></button>`};
+$('#groups').onclick=e=>{const it=e.target.closest('.it');if(it){const m=movs[it.dataset.id];if(m)openAdd(m.tipo,m,it.dataset.id);return}
+  const g=e.target.closest('.gh');if(g){const el=g.parentElement;const o=!el.classList.contains('open');el.classList.toggle('open',o);g.setAttribute('aria-expanded',o);ui.open[el.dataset.k]=o}};
+$('#q').oninput=renderList;
+$$('#v-list .seg button').forEach(b=>b.onclick=()=>{ui.g=b.dataset.g;ui.open={};saveUi();$$('#v-list .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
+
+/* navegación */
+const show=v=>{$$('.view').forEach(s=>s.classList.toggle('act',s.id===v));$$('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v))};
+$('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+$('#mprev').onclick=()=>{month=mshift(month,-1);render()};$('#mnext').onclick=()=>{month=mshift(month,1);render()};$('#mcur').onclick=()=>{month=today().slice(0,7);render()};
+let sx=null,sy=null;$('main').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('main').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*2){month=mshift(month,dx<0?1:-1);render()}},{passive:true});
+
+/* hoja de diálogo */
+const dlg=$('#dlg');const closeDlg=()=>{if(dlg.open)dlg.close()};
+const openSheet=(title,body,back)=>{$('#sheet').innerHTML=`<div class="shd">${back?`<button class="ib" id="sback" aria-label="Volver">${icon('back')}</button>`:''}<h3>${esc(title)}</h3><button class="ib" id="sclose" aria-label="Cerrar">${icon('x')}</button></div>${body}`;
+  $('#sclose').onclick=closeDlg;if(back)$('#sback').onclick=back;if(!dlg.open)dlg.showModal()};
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
+
+/* anotar */
+let F=null;
+const openAdd=(tipo,pre={},id=null)=>{const accs=cfg.cuentas;const la=ui.acct||lsGet('gf.lastAcc',null);const defAcc=accs.some(a=>a.id===la)?la:accs[0]?.id;const src=pre.cuenta||defAcc;
+  F={tipo,id,categoria:pre.categoria||null,cuenta:src,cuenta_destino:pre.cuenta_destino||accs.find(a=>a.id!==src)?.id||null,quien:pre.quien||(cfg.miembros.includes(ui.lastMem)?ui.lastMem:cfg.miembros.length===1?cfg.miembros[0]:null)};
+  const t={gasto:'Nuevo gasto',ingreso:'Nuevo ingreso',transferencia:'Transferencia'}[tipo];
+  openSheet(id?'Editar '+tipo:t,`<form id="af" autocomplete="off">
+   <div class="big ${tipo==='gasto'?'out':tipo==='ingreso'?'in':'tr'}"><span id="msym"></span><input id="amt" inputmode="decimal" placeholder="0" aria-label="Monto" value="${pre.monto?String(pre.monto).replace('.',','):''}"></div>
+   ${tipo==='transferencia'?`<div class="lbl">Desde</div><div class="chips" id="acc"></div><div class="lbl">Hacia</div><div class="chips" id="acc2"></div><div id="m2"></div>`:`<div class="lbl">Categoría</div><div class="cats pick" id="pcats"></div>${accs.length>1?'<div class="lbl">Cuenta</div><div class="chips" id="acc"></div>':''}`}
+   ${cfg.miembros.length>1?'<div class="lbl">¿Quién?</div><div class="chips" id="mem"></div>':''}
+   <div class="lbl">Fecha y nota</div><div class="row2"><input class="fld" type="date" id="fecha" value="${esc(pre.fecha||today())}" aria-label="Fecha"><input class="fld" id="nota" maxlength="140" placeholder="Nota (opcional)" value="${esc(pre.nota||'')}" aria-label="Nota"></div>
+   <button class="btn">${id?'Guardar cambios':'Guardar'}</button>
+   ${id?'<button type="button" class="btn2 danger" id="delm" style="width:100%;margin-top:10px">Borrar</button>':''}</form>`);
+  paintAdd(pre.monto_destino);
+  if(!id)setTimeout(()=>$('#amt').focus(),60);
+  $('#af').onsubmit=e=>{e.preventDefault();saveAdd()};
+  if(id)$('#delm').onclick=()=>{const m=movs[id];closeDlg();delMov(id);toast('Borrado',()=>putMov(id,m))}};
+const chipRow=(el,items,cur,on)=>{if(!el)return;el.innerHTML=items.map(x=>`<button type="button" class="chip" aria-pressed="${x.id===cur}" data-id="${esc(x.id)}">${x.i?icon(x.i):''}${esc(x.n)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(b)on(b.dataset.id)}};
+const paintAdd=md=>{const accs=cfg.cuentas.map(a=>({id:a.id,n:a.n+(a.mon==='USD'?' (US$)':''),i:a.i}));
+  $('#msym').textContent=accOf(F.cuenta).mon==='USD'?'US$':'$';
+  if(F.tipo==='transferencia'){chipRow($('#acc'),accs,F.cuenta,id=>{F.cuenta=id;if(F.cuenta_destino===id)F.cuenta_destino=accs.find(a=>a.id!==id)?.id;paintAdd()});chipRow($('#acc2'),accs.filter(a=>a.id!==F.cuenta),F.cuenta_destino,id=>{F.cuenta_destino=id;paintAdd()});
+    const diff=F.cuenta_destino&&accOf(F.cuenta).mon!==accOf(F.cuenta_destino).mon;const prev=$('#amt2')?.value;
+    $('#m2').innerHTML=diff?`<div class="lbl">Monto que llega (${accOf(F.cuenta_destino).mon==='USD'?'US$':'$'})</div><input class="fld" id="amt2" inputmode="decimal" value="${esc(prev??(md?String(md).replace('.',','):''))}" aria-label="Monto que llega">`:''}
+  else{const el=$('#pcats');el.innerHTML=cfg[F.tipo].map(c=>`<button type="button" class="cat" aria-pressed="${c.id===F.categoria}" data-c="${esc(c.id)}"><span class="dot" style="background:${c.c}">${icon(c.i)}</span><span class="n">${esc(c.n)}</span></button>`).join('');
+    el.onclick=e=>{const b=e.target.closest('[data-c]');if(b){F.categoria=b.dataset.c;paintAdd()}};chipRow($('#acc'),accs,F.cuenta,id=>{F.cuenta=id;paintAdd()})}
+  chipRow($('#mem'),cfg.miembros.map(n=>({id:n,n})),F.quien,id=>{F.quien=id;paintAdd()})};
+const saveAdd=()=>{const monto=parseAmt($('#amt').value);if(!monto){toast('Escribí un monto');$('#amt').focus();return}
+  const m={tipo:F.tipo,monto,monto_destino:null,moneda:accOf(F.cuenta).mon,categoria:null,cuenta:F.cuenta,cuenta_destino:null,quien:F.quien||'',fecha:$('#fecha').value||today(),nota:$('#nota').value.trim().slice(0,140)};
+  if(F.tipo==='transferencia'){if(!F.cuenta_destino||F.cuenta_destino===F.cuenta)return toast('Elegí la cuenta de destino');m.cuenta_destino=F.cuenta_destino;
+    if($('#amt2')){const m2=parseAmt($('#amt2').value);if(!m2)return toast('Escribí el monto que llega');m.monto_destino=m2}}
+  else{if(!F.categoria)return toast('Elegí una categoría');m.categoria=F.categoria}
+  if(F.tipo!=='transferencia'&&cfg.miembros.length>1&&!F.quien)return toast('Elegí quién');
+  const id=F.id||newId(),prev=movs[id];m.creado=prev?.creado||new Date().toISOString();m.editado=prev?new Date().toISOString():null;
+  ui.lastMem=F.quien||ui.lastMem;lsSet('gf.lastAcc',F.cuenta);saveUi();closeDlg();
+  if(!m.fecha.startsWith(month))month=m.fecha.slice(0,7);putMov(id,m);
+  toast(prev?'Cambios guardados':m.tipo==='transferencia'?'Transferencia anotada':`${m.tipo==='gasto'?'Gasto':'Ingreso'}: ${fmt(monto,m.moneda)} en ${catOf(m.tipo,m.categoria).n}`,prev?null:()=>delMov(id))};
+$('#addg').onclick=()=>openAdd('gasto');$('#addi').onclick=()=>openAdd('ingreso');
+$('#trb').onclick=()=>{if(cfg.cuentas.length<2){toast('Agregá otra cuenta para transferir');return openAccounts()}openAdd('transferencia')};
+
+/* elegir cuenta */
+$('#acctb').onclick=()=>{const rows=[{id:'',n:'Todas las cuentas',i:'wallet'},...cfg.cuentas];
+  openSheet('Ver cuenta',`<div class="menu">${rows.map(a=>`<button class="mi" data-a="${esc(a.id)}">${icon(a.i)}<span style="flex:1">${esc(a.n)}</span>${a.id?`<span class="amt">${esc(fmt(saldo(a),a.mon))}</span>`:''}</button>`).join('')}</div><button class="btn2" id="toacc" style="margin-top:10px">Administrar cuentas</button>`);
+  $('#sheet .menu').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;ui.acct=b.dataset.a||null;saveUi();closeDlg();render()};$('#toacc').onclick=()=>openAccounts()};
+
+/* menú */
+const openMenu=()=>{openSheet('Menú',`<div class="menu">
+  <button class="mi" data-m="cat">${icon('tag')}Categorías</button><button class="mi" data-m="acc">${icon('wallet')}Cuentas</button>
+  <button class="mi" data-m="fam">${icon('users')}Familia</button><button class="mi" data-m="set">${icon('gear')}Ajustes</button></div>`);
+  $('#sheet .menu').onclick=e=>{const b=e.target.closest('[data-m]');if(b)({cat:()=>openCats('gasto'),acc:openAccounts,fam:openFamily,set:openSettings})[b.dataset.m]()}};
+$('#menub').onclick=openMenu;
+
+/* categorías */
+const openCats=t=>{openSheet('Categorías',`<div class="seg" role="group"><button data-t="gasto" aria-pressed="${t==='gasto'}">Gastos</button><button data-t="ingreso" aria-pressed="${t==='ingreso'}">Ingresos</button></div>
+  <div>${cfg[t].map((c,i)=>`<div class="lrow"><span class="dot sm" style="background:${c.c}">${icon(c.i)}</span><span class="tx">${esc(c.n)}</span><button class="btn2" data-e="${i}">Editar</button></div>`).join('')}</div>
+  <button class="btn" id="newc">Agregar categoría</button><p class="note">Los movimientos ya anotados conservan su categoría aunque la borres.</p>`,openMenu);
+  $$('#sheet .seg button').forEach(b=>b.onclick=()=>openCats(b.dataset.t));
+  $$('#sheet [data-e]').forEach(b=>b.onclick=()=>editCat(t,+b.dataset.e));$('#newc').onclick=()=>editCat(t,-1)};
+const editCat=(t,i)=>{const c=i>=0?{...cfg[t][i]}:{id:null,n:'',i:'tag',c:COLS[cfg[t].length%COLS.length]};
+  const paint=()=>{openSheet(i>=0?'Editar categoría':'Nueva categoría',`<form id="cf"><input class="fld" id="cn" maxlength="30" placeholder="Nombre" value="${esc(c.n)}" aria-label="Nombre" required>
+   <div class="lbl">Ícono</div><div class="icons" id="ci">${CAT_ICONS.map(k=>`<button type="button" aria-label="Ícono ${k}" aria-pressed="${k===c.i}" data-i="${k}">${icon(k)}</button>`).join('')}</div>
+   <div class="lbl">Color</div><div class="cols" id="cc">${COLS.map(k=>`<button type="button" aria-label="Color ${k}" aria-pressed="${k===c.c}" data-c="${k}" style="background:${k}"></button>`).join('')}</div>
+   <button class="btn">Guardar</button>${i>=0?'<button type="button" class="btn2 danger" id="cdel" style="width:100%;margin-top:10px">Borrar categoría</button>':''}</form>`,()=>openCats(t));
+   $('#ci').onclick=e=>{const b=e.target.closest('[data-i]');if(b){c.n=$('#cn').value;c.i=b.dataset.i;paint()}};
+   $('#cc').onclick=e=>{const b=e.target.closest('[data-c]');if(b){c.n=$('#cn').value;c.c=b.dataset.c;paint()}};
+   $('#cf').onsubmit=e=>{e.preventDefault();c.n=$('#cn').value.trim().slice(0,30);if(!c.n)return;if(!c.id)c.id=sid(c.n);
+     if(i>=0)cfg[t][i]=c;else cfg[t].push(c);putCfg();openCats(t)};
+   if(i>=0)$('#cdel').onclick=()=>{if(cfg[t].length<=1)return toast('Tiene que quedar al menos una');cfg[t].splice(i,1);putCfg();openCats(t)}};paint()};
+
+/* cuentas */
+const openAccounts=()=>{openSheet('Cuentas',`<div>${cfg.cuentas.map((a,i)=>`<div class="lrow"><span class="dot sm" style="background:var(--hd)">${icon(a.i)}</span><span class="tx">${esc(a.n)}<small>${esc(fmt(saldo(a),a.mon))}</small></span><button class="btn2" data-e="${i}">Editar</button></div>`).join('')}</div>
+  <button class="btn" id="newa">Agregar cuenta</button>`,openMenu);
+  $$('#sheet [data-e]').forEach(b=>b.onclick=()=>editAcc(+b.dataset.e));$('#newa').onclick=()=>editAcc(-1)};
+const editAcc=i=>{const a=i>=0?{...cfg.cuentas[i]}:{id:null,n:'',i:'wallet',mon:cfg.moneda,ini:0};
+  const paint=()=>{openSheet(i>=0?'Editar cuenta':'Nueva cuenta',`<form id="acf"><input class="fld" id="an" maxlength="30" placeholder="Nombre (ej. Banco, Tarjeta)" value="${esc(a.n)}" aria-label="Nombre" required>
+   <div class="lbl">Ícono</div><div class="icons" id="ai">${ACC_ICONS.map(k=>`<button type="button" aria-label="Ícono ${k}" aria-pressed="${k===a.i}" data-i="${k}">${icon(k)}</button>`).join('')}</div>
+   <div class="lbl">Moneda y saldo inicial</div><div class="row2"><select class="fld" id="amon" aria-label="Moneda"><option value="UYU"${a.mon==='UYU'?' selected':''}>Pesos (UYU)</option><option value="USD"${a.mon==='USD'?' selected':''}>Dólares (USD)</option></select><input class="fld" id="aini" inputmode="decimal" value="${a.ini?String(a.ini).replace('.',','):''}" placeholder="0" aria-label="Saldo inicial"></div>
+   <button class="btn">Guardar</button>${i>=0?'<button type="button" class="btn2 danger" id="adel" style="width:100%;margin-top:10px">Borrar cuenta</button>':''}</form>`,openAccounts);
+   $('#ai').onclick=e=>{const b=e.target.closest('[data-i]');if(b){a.n=$('#an').value;a.mon=$('#amon').value;a.i=b.dataset.i;paint()}};
+   $('#acf').onsubmit=e=>{e.preventDefault();a.n=$('#an').value.trim().slice(0,30);if(!a.n)return;a.mon=$('#amon').value;a.ini=parseAmt($('#aini').value)||0;if(!a.id)a.id=sid(a.n);
+     if(i>=0)cfg.cuentas[i]=a;else cfg.cuentas.push(a);putCfg();openAccounts()};
+   if(i>=0)$('#adel').onclick=()=>{if(cfg.cuentas.length<=1)return toast('Tiene que quedar al menos una');if(all().some(([,m])=>m.cuenta===a.id||m.cuenta_destino===a.id))return toast('Tiene movimientos: no se puede borrar');cfg.cuentas.splice(i,1);if(ui.acct===a.id)ui.acct=null;putCfg();openAccounts()}};paint()};
+
+/* familia */
+const copyTxt=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('No se pudo copiar')}};
+const openFamily=()=>{openSheet('Familia',`${mode==='cloud'&&fam?`<div class="code"><span>Código para unirse a <b>${esc(fam.nombre||'tu familia')}</b></span><strong>${esc(fam.codigo||'······')}</strong><button type="button" class="btn2" id="cpc">Copiar invitación</button></div><p class="note">Entraste como ${esc(me?.email||'')}. <button class="link" id="lo2">Salir</button></p>`
+   :`<p class="note">Los datos están solo en este equipo.${hasCloud?' <button class="link" id="tocloud">Entrar con email para compartir con la familia</button>':''}</p>`}
+  <div class="lbl">¿Quién gasta? (aparece al anotar)</div><div>${cfg.miembros.map((n,i)=>`<div class="lrow"><span class="tx">${esc(n)}</span><button class="btn2" data-d="${i}" aria-label="Quitar ${esc(n)}">Quitar</button></div>`).join('')}</div>
+  <form id="mf" class="inline" style="margin-top:10px"><input class="fld" id="mn" maxlength="30" placeholder="Agregar persona" aria-label="Nombre"><button class="btn2">Agregar</button></form>`,openMenu);
+  if($('#cpc'))$('#cpc').onclick=()=>copyTxt(`Unite a "${fam.nombre}" en Gastos de la familia: ${location.origin+location.pathname} · Código: ${fam.codigo}`,'Invitación copiada');
+  if($('#lo2'))$('#lo2').onclick=logout;if($('#tocloud'))$('#tocloud').onclick=()=>{lsSet('gf.modo',null);closeDlg();gate('login')};
+  $$('#sheet [data-d]').forEach(b=>b.onclick=()=>{if(cfg.miembros.length<=1)return toast('Tiene que quedar al menos una persona');cfg.miembros.splice(+b.dataset.d,1);putCfg();openFamily()});
+  $('#mf').onsubmit=e=>{e.preventDefault();const v=$('#mn').value.trim().slice(0,30);if(!v)return;if(cfg.miembros.some(x=>x.toLowerCase()===v.toLowerCase()))return toast('Ya está');
+    if(cfg.miembros.length===1&&cfg.miembros[0]==='Yo'&&!all().some(([,m])=>m.quien==='Yo'))cfg.miembros=[];cfg.miembros.push(v);putCfg();openFamily()}};
+
+/* ajustes */
+let deferred=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});addEventListener('appinstalled',()=>{deferred=null;toast('App instalada')});
+const csv=()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';return['fecha,tipo,monto,moneda,categoria,cuenta,cuenta_destino,quien,nota',...all().sort((a,b)=>b[1].fecha.localeCompare(a[1].fecha)).map(([,m])=>[m.fecha,m.tipo,m.monto,m.moneda,q(m.categoria?catOf(m.tipo,m.categoria).n:''),q(accOf(m.cuenta).n),q(m.cuenta_destino?accOf(m.cuenta_destino).n:''),q(m.quien),q(m.nota)].join(','))].join('\n')};
+const openSettings=()=>{openSheet('Ajustes',`<div class="lbl">Tema</div><div class="chips" id="th">${[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([k,n])=>`<button class="chip" data-th="${k}" aria-pressed="${ui.theme===k}">${n}</button>`).join('')}</div>
+  <div class="lbl">Moneda del resumen de todas las cuentas</div><div class="chips" id="mo">${[['UYU','Pesos'],['USD','Dólares']].map(([k,n])=>`<button class="chip" data-mo="${k}" aria-pressed="${cfg.moneda===k}">${n}</button>`).join('')}</div>
+  <div class="lbl">Instalar</div>${standalone?'<p class="note">Ya estás usando la app instalada.</p>':deferred?'<button class="btn2" id="inst">Instalar la app en este equipo</button>':ios?'<p class="note">En iPhone: tocá Compartir y después “Agregar a inicio”.</p>':'<p class="note">En Android, abrí el menú de Chrome (⋮) y elegí “Instalar app” o “Agregar a pantalla principal”.</p>'}
+  <div class="lbl">Exportar</div><div class="chips"><button class="btn2" id="dl">Descargar planilla (CSV)</button><button class="btn2" id="cp">Copiar</button></div>`,openMenu);
+  $('#th').onclick=e=>{const b=e.target.closest('[data-th]');if(b){ui.theme=b.dataset.th;saveUi();applyTheme();openSettings()}};
+  $('#mo').onclick=e=>{const b=e.target.closest('[data-mo]');if(b){cfg.moneda=b.dataset.mo;putCfg();openSettings()}};
+  if($('#inst'))$('#inst').onclick=async()=>{deferred.prompt();await deferred.userChoice;deferred=null;openSettings()};
+  $('#dl').onclick=()=>{const b=new Blob(['\ufeff'+csv()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='gastos-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+  $('#cp').onclick=()=>copyTxt(csv(),'Copiado. Pegalo en una planilla.')};
+
+/* arranque */
+Object.assign(ui,lsGet('gf.ui',{}));applyTheme();
+$$('#v-list .seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===ui.g));
+if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+let blocked=false;try{localStorage.setItem('gf.t','1')}catch(e){blocked=true}
+if(!hasCloud||blocked||lsGet('gf.modo',null)==='local')startLocal();
+else{sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+  const fid=lsGet('gf.fam',null),cached=fid?lsGet('gf.nube.'+fid,null):null;
+  if(cached?.fam){mode='cloud';fam=cached.fam;restore();render();statusTxt()}else{startLocal();setSync(false,'Conectando…')}
+  let started=false;
+  sb.auth.onAuthStateChange((ev,session)=>{me=session?.user||null;if(ev==='SIGNED_OUT'){started=false;return}
+    if(me&&!started){started=true;if(/[?&]code=|access_token/.test(location.href))history.replaceState(null,'',location.pathname);setTimeout(afterLogin,0)}
+    else if(!me&&ev==='INITIAL_SESSION')gate('login')})}
+}
