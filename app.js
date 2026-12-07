@@ -305,7 +305,7 @@ const openSettings=()=>{openSheet('Ajustes',`<div class="lbl">Tema</div><div cla
 
 /* importar de Monefy (archivo CSV exportado desde Monefy) */
 const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-const HINTS=[[/^(luz|ute|electric)/,'bolt'],[/comida|super|mercado|almacen|feria|aliment|food|grocer|carnic|verdu/,'cart'],[/restaur|comer afuera|bar\b|cafe|delivery|eating|pedidos/,'fork'],[/factura|servicio|agua|gas\b|internet|ose\b|antel|util|bill|impuesto|contribuc/,'receipt'],[/coche|auto|nafta|combust|\bcar\b|fuel|taller|peaje/,'car'],[/salud|farmac|medic|mutualista|doctor|health|dentist/,'health'],[/casa|hogar|alquiler|limpieza|home|house|rent|mueble/,'house'],[/regalo|cumple|gift/,'gift'],[/ofrenda|diezmo|iglesia|donac|caridad|misione/,'hand'],[/hijo|nino|bebe|kid|child|pañal|panal/,'kid'],[/educa|escuela|colegio|curso|libro|estud|study|studing|educ|facultad/,'book'],[/ropa|vestim|calzado|cloth|clouth/,'shirt'],[/transporte|taxi|bus\b|omnibus|uber|transport|boleto/,'bus'],[/higiene|cuidado personal|perfum|toilet|hygien|cosmet/,'brush'],[/peluq|belleza|barber/,'scissors'],[/telefono|celular|comunica|phone|movil/,'phone'],[/mascota|perro|gato|veterin|\bpet/,'paw'],[/sueldo|salario|salary|wage|aguinaldo|honorario/,'coins'],[/ahorro|saving|inversi|interes/,'piggy'],[/deporte|gimnasio|sport|ocio|entreten|vacacion|viaje|trip|hotel|cine/,'star']];
+const HINTS=[[/^(luz|ute|electric)/,'bolt'],[/comida|super|mercado|almacen|feria|aliment|food|grocer|carnic|verdu/,'cart'],[/restaur|comer afuera|bar\b|cafe|delivery|eating|pedidos/,'fork'],[/factura|servicio|agua|gas\b|internet|ose\b|antel|util|bill|impuesto|contribuc/,'receipt'],[/coche|auto|nafta|combust|\bcar\b|fuel|taller|peaje/,'car'],[/salud|farmac|medic|mutualista|doctor|health|dentist/,'health'],[/casa|hogar|alquiler|limpieza|home|house|rent|mueble/,'house'],[/regalo|cumple|gift/,'gift'],[/papeler|libreria|utiles/,'book'],[/seguro|banco|tarjeta|prestamo|cuota/,'receipt'],[/belleza|manicur|estetica/,'scissors'],[/campamento|retiro|paseo/,'star'],[/ofrenda|diezmo|iglesia|donac|caridad|misione/,'hand'],[/hijo|nino|bebe|kid|child|pañal|panal/,'kid'],[/educa|escuela|colegio|curso|libro|estud|study|studing|educ|facultad/,'book'],[/ropa|vestim|calzado|cloth|clouth/,'shirt'],[/transporte|taxi|bus\b|omnibus|uber|transport|boleto/,'bus'],[/higiene|cuidado personal|perfum|toilet|hygien|cosmet/,'brush'],[/peluq|belleza|barber/,'scissors'],[/telefono|celular|comunica|phone|movil/,'phone'],[/mascota|perro|gato|veterin|\bpet/,'paw'],[/sueldo|salario|salary|wage|aguinaldo|honorario/,'coins'],[/ahorro|saving|inversi|interes/,'piggy'],[/deporte|gimnasio|sport|ocio|entreten|vacacion|viaje|trip|hotel|cine/,'star']];
 const guessIcon=(n,t)=>{const s=nrm(n);for(const[re,i]of HINTS)if(re.test(s))return i;return t==='ingreso'?'plus':'tag'};
 const guessAccIcon=n=>{const s=nrm(n);return/efectivo|cash|billetera|contado/.test(s)?'cash':/tarjeta|card|credito|debito/.test(s)?'card':/banco|bank|cuenta|caja de ahorro|brou|itau|santander|scotia|bbva|oca|prex/.test(s)?'bank':/ahorro|saving/.test(s)?'piggy':/ofrenda/.test(s)?'hand':'wallet'};
 const parseCsv=t=>{t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/,1)[0],cnt=ch=>first.split(ch).length;const d=cnt('\t')>cnt(',')&&cnt('\t')>cnt(';')?'\t':cnt(';')>cnt(',')?';':',';
@@ -326,6 +326,15 @@ const mkDate=(p,mdy)=>{let y=p.y<100?2000+p.y:p.y,d=p.a,mo=p.b;if(p.slash&&mdy){
 const BOOK=/^(to|from|a|de|hacia|desde|para|initial balance|saldo inicial|balance inicial)\s*['"‘’«“](.*)['"‘’»”]\s*$/i;
 const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')};
 
+/* categorías y cuentas: las que ya existen se reconocen por el nombre; las demás se crean */
+const mkRes=(accCur,ini)=>{
+  const newCats={gasto:[],ingreso:[]},newAccs=[],catId={},accId={};const used=new Set([...cfg.gasto,...cfg.ingreso].map(c=>c.c));
+  const colFor=()=>{const c=COLS.find(x=>!used.has(x))||COLS[(newCats.gasto.length+newCats.ingreso.length)%COLS.length];used.add(c);return c};
+  const accOfName=n=>{const k=nrm(n);if(accId[k])return accId[k];const e=cfg.cuentas.find(a=>nrm(a.n)===k)||newAccs.find(a=>nrm(a.n)===k);if(e)return accId[k]=e.id;
+    const a={id:sid(n),n:n.slice(0,30),i:guessAccIcon(n),mon:accCur[k]==='USD'?'USD':'UYU',ini:Math.round((ini[k]||0)*100)/100};newAccs.push(a);return accId[k]=a.id};
+  const catOfName=(n,t)=>{n=n||'Sin categoría';const k=t+':'+nrm(n);if(catId[k])return catId[k];const e=cfg[t].find(c=>nrm(c.n)===nrm(n))||newCats[t].find(c=>nrm(c.n)===nrm(n));if(e)return catId[k]=e.id;
+    const c={id:sid(n),n:n.slice(0,30),i:guessIcon(n,t),c:colFor()};newCats[t].push(c);return catId[k]=c.id};
+  return{newCats,newAccs,accOfName,catOfName}};
 let IMP=null;
 const analyze=async(text,name,forceMdy)=>{
   if(/\u0000/.test(text.slice(0,4000)))return{err:'backup'};
@@ -351,13 +360,7 @@ const analyze=async(text,name,forceMdy)=>{
   for(const t of tos){const k=froms.findIndex(f=>!f.used&&f.fecha===t.fecha&&nrm(f.from)===nrm(t.from)&&nrm(f.to)===nrm(t.to)&&(Math.abs(f.amt)===Math.abs(t.amt)||(f.cur&&t.cur&&f.cur!==t.cur)));
     const f=k>=0?froms[k]:null;if(f)f.used=1;trs.push({fecha:t.fecha,from:t.from,to:t.to,monto:Math.abs(t.amt),md:f&&f.cur!==t.cur?Math.abs(f.amt):null,note:t.note||f?.note||'',raw:'T|'+t.raw})}
   for(const f of froms)if(!f.used)trs.push({fecha:f.fecha,from:f.from,to:f.to,monto:Math.abs(f.amt),md:null,note:f.note,raw:'F|'+f.raw});
-  /* categorías y cuentas: las que ya existen se reconocen por el nombre; las demás se crean */
-  const newCats={gasto:[],ingreso:[]},newAccs=[],catId={},accId={};const used=new Set([...cfg.gasto,...cfg.ingreso].map(c=>c.c));
-  const colFor=()=>{const c=COLS.find(x=>!used.has(x))||COLS[(newCats.gasto.length+newCats.ingreso.length)%COLS.length];used.add(c);return c};
-  const accOfName=n=>{const k=nrm(n);if(accId[k])return accId[k];const e=cfg.cuentas.find(a=>nrm(a.n)===k)||newAccs.find(a=>nrm(a.n)===k);if(e)return accId[k]=e.id;
-    const a={id:sid(n),n:n.slice(0,30),i:guessAccIcon(n),mon:accCur[k]==='USD'?'USD':'UYU',ini:Math.round((ini[k]||0)*100)/100};newAccs.push(a);return accId[k]=a.id};
-  const catOfName=(n,t)=>{n=n||'Sin categoría';const k=t+':'+nrm(n);if(catId[k])return catId[k];const e=cfg[t].find(c=>nrm(c.n)===nrm(n))||newCats[t].find(c=>nrm(c.n)===nrm(n));if(e)return catId[k]=e.id;
-    const c={id:sid(n),n:n.slice(0,30),i:guessIcon(n,t),c:colFor()};newCats[t].push(c);return catId[k]=c.id};
+  const{newCats,newAccs,accOfName,catOfName}=mkRes(accCur,ini);
   const seen={},out=[];const occ=raw=>{seen[raw]=(seen[raw]||0)+1;return raw+'#'+seen[raw]};
   const quien=cfg.miembros.length===1?cfg.miembros[0]:'',now=new Date().toISOString();
   for(const it of regs){const tipo=it.amt<0?'gasto':'ingreso',cuenta=accOfName(it.acc);
@@ -370,15 +373,54 @@ const analyze=async(text,name,forceMdy)=>{
   return{name,mdy,ambiguous,out,fresh,newCats,newAccs,iniFix,bad,otherCur,desde:fechas[0],hasta:fechas[fechas.length-1],
     n:{g:fresh.filter(o=>o.m.tipo==='gasto').length,i:fresh.filter(o=>o.m.tipo==='ingreso').length,t:fresh.filter(o=>o.m.tipo==='transferencia').length}}};
 
+/* copia de seguridad de Monefy: AES-128-ECB con la clave fija de Monefy; adentro hay una base SQLite */
+const ecbDecrypt=async c=>{if(!c.length||c.length%16)return null;
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode('MyDifficultPassw'),{name:'AES-CBC'},false,['encrypt','decrypt']);
+  /* WebCrypto no trae ECB: se descifra como CBC con IV en cero, se agrega un bloque de relleno válido y se deshace el encadenado */
+  const e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv:c.slice(c.length-16)},key,new Uint8Array(0)));
+  const all=new Uint8Array(c.length+16);all.set(c);all.set(e,c.length);
+  const p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-CBC',iv:new Uint8Array(16)},key,all));
+  for(let i=16;i<p.length;i++)p[i]^=c[i-16];
+  const pad=p[p.length-1];return pad>0&&pad<=16&&p.subarray(p.length-pad).every(x=>x===pad)?p.slice(0,p.length-pad):p};
+const isDb=b=>b.length>100&&new TextDecoder().decode(b.subarray(0,15))==='SQLite format 3';
+let SQLP=null;const loadSql=()=>SQLP||(SQLP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='vendor/sql-wasm.js';
+  s.onload=()=>initSqlJs({locateFile:f=>'vendor/'+f}).then(ok,e=>{SQLP=null;ko(e)});s.onerror=()=>{SQLP=null;s.remove();ko(new Error('no se pudo cargar el lector; revisá la conexión'))};document.head.appendChild(s)}));
+const analyzeBackup=async(bytes,name)=>{const SQL=await loadSql();const db=new SQL.Database(bytes);
+  const q=sql=>{try{const r=db.exec(sql)[0];return r?r.values.map(v=>Object.fromEntries(r.columns.map((c,i)=>[c,v[i]]))):[]}catch(e){return null}};
+  const cats=q("SELECT _id,title,categoryType FROM categories")||[];
+  const accs=q("SELECT a._id,a.title,a.initialAmountCents ini,a.deletedOn del,COALESCE(c.alphabeticCode,'UYU') cur FROM accounts a LEFT JOIN Currency c ON c._id=a.currencyId")||[];
+  const txs=q("SELECT _id,account_id,amountCents,category_id,createdOn,note FROM transactions WHERE deletedOn IS NULL");
+  const trf=q("SELECT _id,accountFrom,accountTo,amountCents,createdOn,note FROM transfers WHERE deletedOn IS NULL")||[];
+  db.close();if(!txs)return{err:'format'};
+  const C={},A={};for(const c of cats)C[c._id]={n:String(c.title||'').trim()||'Sin categoría',t:/income/i.test(c.categoryType||'')?'ingreso':'gasto'};
+  for(const a of accs)A[a._id]={n:String(a.title||'').trim()||'Cuenta',cur:String(a.cur||'UYU').toUpperCase(),ini:(Number(a.ini)||0)/1000,del:a.del!=null};
+  const accCur={},ini={};for(const a of Object.values(A)){if(!accCur[nrm(a.n)])accCur[nrm(a.n)]=a.cur;if(!a.del&&a.ini)ini[nrm(a.n)]=a.ini}
+  const{newCats,newAccs,accOfName,catOfName}=mkRes(accCur,ini);
+  const quien=cfg.miembros.length===1?cfg.miembros[0]:'',now=new Date().toISOString(),out=[],bad=[],otherCur={};
+  const okAcc=id=>{const a=A[id]||{n:'Efectivo',cur:cfg.moneda};if(a.cur!=='UYU'&&a.cur!=='USD'){otherCur[a.cur]=(otherCur[a.cur]||0)+1;return null}return a};
+  const mid=id=>'mf_'+String(id).replace(/[^A-Za-z0-9]/g,'').slice(0,36);
+  for(const t of txs){const v=(Number(t.amountCents)||0)/1000,ms=Number(t.createdOn);if(!v||!ms){bad.push(t._id);continue}const a=okAcc(t.account_id);if(!a)continue;
+    const c=C[t.category_id]||{n:'Sin categoría',t:v<0?'ingreso':'gasto'};
+    out.push({id:mid(t._id),m:{tipo:c.t,monto:Math.round(Math.abs(v)*100)/100,monto_destino:null,moneda:a.cur,categoria:catOfName(c.n,c.t),cuenta:accOfName(a.n),cuenta_destino:null,quien,fecha:dkey(new Date(ms)),nota:String(t.note||'').trim().slice(0,140),creado:now,editado:null}})}
+  for(const t of trf){const v=Math.abs((Number(t.amountCents)||0)/1000),ms=Number(t.createdOn);if(!v||!ms){bad.push(t._id);continue}const a=okAcc(t.accountFrom),b=okAcc(t.accountTo);if(!a||!b)continue;
+    out.push({id:mid(t._id),m:{tipo:'transferencia',monto:Math.round(v*100)/100,monto_destino:null,moneda:a.cur,categoria:null,cuenta:accOfName(a.n),cuenta_destino:accOfName(b.n),quien,fecha:dkey(new Date(ms)),nota:String(t.note||'').trim().slice(0,140),creado:now,editado:null}})}
+  const iniFix=[];for(const a of cfg.cuentas){const v=ini[nrm(a.n)];if(v&&!a.ini)iniFix.push([a.id,Math.round(v*100)/100])}
+  const fresh=out.filter(o=>!movs[o.id]),fechas=out.map(o=>o.m.fecha).sort();
+  return{name,backup:1,mdy:false,ambiguous:false,out,fresh,newCats,newAccs,iniFix,bad,otherCur,desde:fechas[0],hasta:fechas[fechas.length-1],
+    n:{g:fresh.filter(o=>o.m.tipo==='gasto').length,i:fresh.filter(o=>o.m.tipo==='ingreso').length,t:fresh.filter(o=>o.m.tipo==='transferencia').length}}};
+const readImport=async()=>{const u=new Uint8Array(IMP.buf);
+  if(isDb(u))return analyzeBackup(u,IMP.name);
+  if(u.length>=512&&u.length%16===0){const p=await ecbDecrypt(u);if(p&&isDb(p))return analyzeBackup(p,IMP.name)}
+  return analyze(new TextDecoder().decode(u),IMP.name,IMP.mdy)};
 const openImport=()=>{IMP=null;openSheet('Importar de Monefy',`<p>Traé tus años anteriores de Monefy: gastos, ingresos, transferencias, categorías y cuentas.</p>
-  <ol class="steps"><li>En Monefy, abrí el menú y buscá <b>Exportar</b> (archivo CSV). Guardalo en el celular o en Drive.</li><li>Tocá el botón de abajo y elegí ese archivo.</li></ol>
-  <label class="btn filebtn">Elegir archivo de Monefy<input type="file" id="mff" accept=".csv,text/csv,text/comma-separated-values,text/plain,application/vnd.ms-excel"></label>
+  <ol class="steps"><li>En Monefy, hacé una <b>copia de seguridad</b> o usá <b>Exportar</b> (archivo CSV). Guardala en el celular o en Drive.</li><li>Tocá el botón de abajo y elegí ese archivo.</li></ol>
+  <label class="btn filebtn">Elegir archivo de Monefy<input type="file" id="mff"></label>
   <p class="note">Antes de guardar te muestro qué voy a agregar. Si importás el mismo archivo dos veces, no se duplica nada.</p><div id="mfr"></div>`,openMenu);
   $('#mff').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#mfr').innerHTML='<p class="note">Leyendo…</p>';
-    try{const text=await f.text();IMP={text,name:f.name};await showImport()}catch(err){$('#mfr').innerHTML=`<p class="danger">No pude leer el archivo: ${esc(err.message)}</p>`}}};
-const showImport=async mdy=>{const r=await analyze(IMP.text,IMP.name,mdy);IMP.r=r;const el=$('#mfr');
-  if(r.err==='backup'){el.innerHTML=`<div class="code"><b>Ese es el archivo de copia de seguridad de Monefy.</b><span>Viene cifrado y no lo puedo leer acá. En Monefy usá <b>Exportar</b> a archivo CSV y elegí ese.</span></div>`;return}
-  if(r.err||!r.out.length){el.innerHTML=`<div class="code"><b>No encontré movimientos en ese archivo.</b><span>Tiene que ser el CSV que exporta Monefy (empieza con “date, account, category, amount…”).</span></div>`;return}
+    try{IMP={buf:await f.arrayBuffer(),name:f.name};await showImport()}catch(err){$('#mfr').innerHTML=`<p class="danger">No pude leer el archivo: ${esc(err.message)}</p>`}}};
+const showImport=async mdy=>{if(mdy!=null)IMP.mdy=mdy;const el=$('#mfr');let r;try{r=await readImport()}catch(err){el.innerHTML=`<p class="danger">No pude abrir el archivo: ${esc(err.message||err)}</p>`;return}IMP.r=r;
+  if(r.err==='backup'){el.innerHTML=`<div class="code"><b>No reconozco ese archivo.</b><span>Elegí la copia de seguridad de Monefy (se llama algo como monefy_backup_…) o el CSV de Exportar.</span></div>`;return}
+  if(r.err||!r.out.length){el.innerHTML=`<div class="code"><b>No encontré movimientos en ese archivo.</b><span>Elegí la copia de seguridad de Monefy (monefy_backup_…) o el CSV de Exportar.</span></div>`;return}
   const dl=s=>pdate(s).toLocaleDateString('es-UY',{day:'numeric',month:'short',year:'numeric'});const tot=r.fresh.length;
   const cats=[...r.newCats.gasto.map(c=>[c,'gasto']),...r.newCats.ingreso.map(c=>[c,'ingreso'])];
   el.innerHTML=`<div class="lbl">${esc(r.name)}</div>
@@ -389,7 +431,7 @@ const showImport=async mdy=>{const r=await analyze(IMP.text,IMP.name,mdy);IMP.r=
    ${cats.length?`<div class="lbl">Categorías nuevas (${cats.length})</div><div class="cats pick mfc">${cats.map(([c,t])=>`<div class="cat"><span class="dot" style="background:${c.c}">${icon(c.i)}</span><span class="n">${esc(c.n)}</span><span class="p">${t==='gasto'?'gasto':'ingreso'}</span></div>`).join('')}</div><p class="note">Les puse un ícono parecido. Después los podés cambiar en Menú › Categorías.</p>`:''}
    ${r.newAccs.length?`<div class="lbl">Cuentas nuevas</div><div class="chips">${r.newAccs.map(a=>`<span class="chip">${icon(a.i)}${esc(a.n)}${a.mon==='USD'?' (US$)':''}</span>`).join('')}</div>`:''}
    ${Object.keys(r.otherCur).length?`<p class="note">No importo ${Object.entries(r.otherCur).map(([k,v])=>`${v} en ${esc(k)}`).join(', ')}: la app maneja pesos y dólares.</p>`:''}
-   ${r.bad.length?`<p class="note">${r.bad.length} fila${r.bad.length>1?'s':''} no se pudo leer (línea ${r.bad.slice(0,5).join(', ')}${r.bad.length>5?'…':''}).</p>`:''}
+   ${r.bad.length?`<p class="note">${r.bad.length} ${r.bad.length>1?'movimientos no se pudieron':'movimiento no se pudo'} leer${r.backup?'':` (línea ${r.bad.slice(0,5).join(', ')}${r.bad.length>5?'…':''})`}.</p>`:''}
    <button class="btn" id="mfgo"${tot?'':' disabled'}>${tot?`Importar ${tot.toLocaleString('es-UY')} movimientos`:'No hay nada nuevo para importar'}</button>`;
   if($('#mfd'))$('#mfd').onclick=e=>{const b=e.target.closest('[data-v]');if(b)showImport(b.dataset.v==='1')};
   $('#mfgo').onclick=()=>{const r=IMP.r;
