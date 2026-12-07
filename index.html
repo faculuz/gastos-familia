@@ -25,7 +25,7 @@
  --sh:light-dark(0 1px 2px #0f3d2e14,0 1px 2px #0006);--sh2:light-dark(0 10px 30px #0f3d2e1f,0 10px 30px #0008);--r:22px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{min-height:100%}
+html,body{min-height:100%;overscroll-behavior-y:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--mint);outline-offset:2px}
@@ -85,7 +85,12 @@ main{touch-action:pan-y;max-width:1240px;margin:0 auto;padding:0 12px calc(100px
 .chart .cl{font-size:9.5px;font-weight:700;fill:var(--mut)}.chart .cv{font-weight:800}.chart .cv.out{fill:var(--out)}.chart .cv.in{fill:var(--in)}
 .chart .cc{font-size:8px;fill:var(--mut)}.chart .cm{font-size:8px;font-weight:800;fill:var(--in)}
 #hbal{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 12px 8px;font-variant-numeric:tabular-nums}#hbal span{font-size:14px;font-weight:700;color:var(--mut)}#hbal b{font-size:clamp(20px,6vw,24px);font-weight:800}
-#hhint{min-height:44px;display:grid;align-items:center}
+#hhint{display:grid;align-items:center}#hhint:empty{display:none}
+.hup{display:flex;flex-direction:column;align-items:center;gap:0;width:100%;border:0;background:none;color:var(--mut);font-size:12.5px;font-weight:700;padding:4px 0 0}
+.hup svg{width:22px;height:22px;transform:rotate(180deg);animation:nudge 2.4s ease-in-out infinite}@keyframes nudge{0%,70%,100%{translate:0 0}80%{translate:0 -4px}90%{translate:0 0}}
+.ldown{display:none;justify-content:center;width:100%;border:0;background:none;padding:0 0 6px;color:var(--mut)}.ldown i{width:40px;height:5px;border-radius:9px;background:var(--line);display:block}
+@media(max-width:899px){.ldown{display:flex}}@media(min-width:900px){.hup{display:none}}
+@media(prefers-reduced-motion:reduce){.hup svg{animation:none}}
 .tip{font-size:14px;color:var(--mut);text-align:center;padding:4px 8px;line-height:1.35}
 .tip b{color:var(--ink)}
 .lnk{border:0;background:none;color:var(--in);font-weight:800;padding:2px 0;text-decoration:underline;text-underline-offset:3px;font-size:14px}
@@ -311,8 +316,10 @@ body.gated .top,body.gated .mbar,body.gated main,body.gated .nav{visibility:hidd
     <svg class="chart" id="ring" viewBox="-163 -157 326 314" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Gráfica de gastos por categoría. Tocá un ícono para anotar, mantenelo apretado para ver cuánto gastaste"></svg>
     <div id="hbal"></div>
     <div id="hhint"></div>
+    <button class="hup" id="hup" aria-label="Ver movimientos"><svg class="i"><use href="#i-chev"/></svg>Deslizá hacia arriba para ver los movimientos</button>
   </section>
   <section class="view" id="v-list" aria-labelledby="h-list">
+    <button class="ldown" id="ldown" aria-label="Volver"><i></i></button>
     <div class="vh"><h2 id="h-list">Movimientos</h2></div>
     <input class="search" id="q" type="search" placeholder="Buscar por nota, categoría, monto…" aria-label="Buscar">
     <div class="lfs"><div class="chips" id="lf"><button class="chip" data-f="todo" aria-pressed="true">Todos</button><button class="chip" data-f="gasto">Gastos</button><button class="chip" data-f="ingreso">Ingresos</button></div>

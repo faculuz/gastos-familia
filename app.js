@@ -173,7 +173,7 @@ const renderHome=()=>{ui.t='gasto';const mon=curMon(),inM=all().filter(([,m])=>m
   else if(ui.t==='gasto'&&T>0&&mon===cfg.moneda){const S=sums(month,cfg.moneda),sp=Object.entries(presu()).reduce((s,[k])=>s+(S.by[k]||0),0),pv=Math.round(sp/T*100),p=Math.min(100,pv),left=T-sp,dl=daysLeft(month),cls=sp>T?'bad':p>=85?'warn':'ok';
     hint.innerHTML=`<button class="bud ${cls}" id="hBud"><span class="bt"><b>${left>=0?`Te quedan ${esc(fmt(left,mon))}`:`Te pasaste ${esc(fmt(-left,mon))}`}</b><span>${sp>T?Math.max(101,pv):pv}% de tus topes${left>0&&dl?` · ${esc(fmt(left/dl,mon))} por día`:''}</span></span><span class="pbar"><i style="width:${p}%"></i></span></button>`}
   else if(!n)hint.innerHTML=`<div class="tip">Tocá un ícono para anotar ${ui.t==='gasto'?'un gasto':'un ingreso'} en esa categoría.</div>`;
-  else hint.innerHTML=ui.t==='gasto'?`<button class="tip lnkrow" id="hBud">${icon('target')}<span>Poné un tope por categoría y mirá cuánto te queda</span>${icon('chevr')}</button>`:`<div class="tip">Tocá un ícono para anotar un ingreso.</div>`;
+  else hint.innerHTML='';
   if($('#hImp'))$('#hImp').onclick=openImport;if($('#hBud'))$('#hBud').onclick=()=>show('v-budget');
   fitHome()};
 /* en el celular la pantalla inicial entra entera, sin scroll */
@@ -192,7 +192,7 @@ const lpEnd=e=>{if(!lpT)return;const held=Date.now()-lpT;lpT=null;if(e.type==='p
 $('#ring').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const g=e.target.closest('.hi[data-c]');if(g)showCat(g.dataset.c)});
 $('#ring').addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&e.target.closest('.hi[data-c]')&&!e.relatedTarget?.closest?.('.hi[data-c]'))hideCat()});
 $('#ring').addEventListener('contextmenu',e=>{if(e.target.closest('.hi'))e.preventDefault()});
-const hTap=e=>{if(lpOn){lpOn=false;return}const g=e.target.closest('[data-c],#ctr');if(!g)return;if(g.id==='ctr')show('v-list');else openAdd(ui.t,{categoria:g.dataset.c})};
+const hTap=e=>{if(lpOn){lpOn=false;return}const g=e.target.closest('[data-c],#ctr');if(!g)return;if(g.id==='ctr')openList();else openAdd(ui.t,{categoria:g.dataset.c})};
 $('#ring').onclick=hTap;$('#ring').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hTap(e)}};
 $$('#hseg button').forEach(b=>b.onclick=()=>{ui.t=b.dataset.t;$$('#hseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderHome()});
 
@@ -320,6 +320,22 @@ const endDrag=e=>{if(sx==null)return;const dx=(e.changedTouches?.[0]?.clientX??s
     a.onfinish=()=>{step(d);render();slideIn(d,d*innerWidth*.45)}}
   else{const t=M.style.transform,o=M.style.opacity;M.style.transform='';M.style.opacity='';if(t&&M.animate)M.animate([{transform:t,opacity:o||1},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'})}};
 M.addEventListener('touchend',endDrag,{passive:true});M.addEventListener('touchcancel',endDrag,{passive:true});
+let vy=null,vx=0,vOn=false,vDir=null,backTo='v-home';
+const atBottom=()=>innerHeight+scrollY>=document.documentElement.scrollHeight-4;
+const openList=()=>{backTo=view==='v-list'?backTo:view;M.style.transform='';M.style.opacity='';show('v-list');
+  if(!RM.matches&&M.animate)M.animate([{transform:'translateY(42vh)',opacity:0},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'})};
+const closeList=()=>{M.style.transform='';M.style.opacity='';show(backTo||'v-home');
+  if(!RM.matches&&M.animate)M.animate([{transform:'translateY(-36px)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})};
+document.addEventListener('touchstart',e=>{vy=null;vOn=false;if(innerWidth>=900||e.touches.length!==1||dlg.open||$('#tour')||e.target.closest('input,select,textarea,.nav,.sugs'))return;
+  vDir=view!=='v-list'?(view==='v-home'||atBottom()?'up':null):(scrollY<=0?'down':null);if(!vDir)return;vy=e.touches[0].clientY;vx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchmove',e=>{if(vy==null)return;const dy=e.touches[0].clientY-vy,dx=e.touches[0].clientX-vx;
+  if(!vOn){if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)){vy=null;return}if(vDir==='up'?dy<-14:dy>14)vOn=true;else{if(vDir==='down'&&dy<-6)vy=null;return}}
+  if(RM.matches)return;const p=vDir==='up'?Math.min(0,dy):Math.max(0,dy);M.style.transform=`translateY(${(p*.4).toFixed(1)}px)`;M.style.opacity=String(Math.max(.45,1-Math.abs(p)/650))},{passive:true});
+const vEnd=e=>{if(vy==null)return;const dy=(e.changedTouches?.[0]?.clientY??vy)-vy;vy=null;if(!vOn)return;vOn=false;
+  if(vDir==='up'?dy<-60:dy>70){vDir==='up'?openList():closeList();return}
+  const t=M.style.transform,o=M.style.opacity;M.style.transform='';M.style.opacity='';if(t&&M.animate)M.animate([{transform:t,opacity:o||1},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'})};
+document.addEventListener('touchend',vEnd,{passive:true});document.addEventListener('touchcancel',vEnd,{passive:true});
+$('#hup').onclick=openList;$('#ldown').onclick=closeList;
 
 /* hoja de diálogo */
 const dlg=$('#dlg');const closeDlg=()=>{if(dlg.open)dlg.close();dlg.classList.remove('kpad')};
