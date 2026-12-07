@@ -72,13 +72,13 @@ main{touch-action:pan-y;max-width:1240px;margin:0 auto;padding:0 12px calc(100px
 .seg{display:flex;background:var(--sf2);border-radius:14px;padding:3px;margin:0 auto 4px;max-width:300px}
 .seg button{flex:1;min-height:38px;border:0;border-radius:11px;background:none;font-weight:700;color:var(--mut);font-size:15px}
 .seg button[aria-pressed=true]{background:var(--sf);color:var(--ink);box-shadow:var(--sh)}
-.chart{display:block;width:100%;height:420px;margin:0 auto;overflow:visible;font-variant-numeric:tabular-nums}
+.chart{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:block;width:100%;height:420px;margin:0 auto;overflow:visible;font-variant-numeric:tabular-nums}
 .chart .track{stroke:var(--sf2)}.chart.anim .sg{stroke-dasharray:1 1;animation:draw .6s cubic-bezier(.2,.8,.2,1) both}@keyframes draw{from{stroke-dashoffset:1}}.chart .hole{fill:transparent}
 .chart .hi,.chart .ctr{cursor:pointer;outline:none}
 .chart .hi circle{transition:transform .12s}
 .chart .hi:hover circle:first-of-type,.chart .hi:focus-visible circle:first-of-type{transform:scale(1.12)}
 .chart .hi:focus-visible circle:first-of-type,.chart .ctr:focus-visible .hole{stroke:var(--ink);stroke-width:2.5}
-.chart .hi.zero{opacity:.4}
+.chart .hi.zero{opacity:.4}.chart .hi,.chart .sg{transition:opacity .15s}.chart .dim{opacity:.22!important}
 .chart .hic{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .chart .ovr{fill:var(--out);stroke:var(--sf);stroke-width:2}
 .chart .hp{font-size:12px;font-weight:800;fill:var(--ink)}.chart .hp.ov{fill:var(--out)}
@@ -212,7 +212,7 @@ dialog.kpad .sheet{height:100%;display:flex;flex-direction:column;padding-bottom
 .pick{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
 @media(min-width:460px){.pick{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .pick .cat{padding:8px 0 6px}.pick .dot{width:54px;height:54px}.pick .dot svg{width:30px;height:30px;stroke-width:2}
-.pick .cat .n{color:var(--mut)}
+.pick .cat .n{color:var(--mut)}.catedit{display:inline-flex;align-items:center;gap:6px;margin:10px 4px 4px;text-decoration:none}.catedit svg{width:18px;height:18px}
 .pick .cat[aria-pressed=true] .dot{box-shadow:0 0 0 3px var(--sf),0 0 0 5.5px var(--ink)}.pick .cat[aria-pressed=true] .n{color:var(--ink);font-weight:800}
 .big{display:flex;align-items:baseline;gap:6px;border-radius:16px;padding:10px 14px;color:#fff}
 .big.out{background:var(--out)}.big.in{background:var(--in)}.big.tr{background:var(--brand)}
@@ -307,9 +307,7 @@ body.gated .top,body.gated .mbar,body.gated main,body.gated .nav{visibility:hidd
 
 <main class="pair">
   <section class="view act" id="v-home" aria-label="Inicio">
-    <div class="kpis"><div class="kpi in"><small>Ingresos</small><b id="kin"></b></div><div class="kpi out"><small>Gastos</small><b id="kout"></b></div><div class="kpi bal"><small>Balance</small><b id="kbal"></b></div></div>
-    <div class="seg" id="hseg" role="group" aria-label="Ver en la gráfica"><button data-t="gasto" aria-pressed="true">Gastos</button><button data-t="ingreso" aria-pressed="false">Ingresos</button></div>
-    <svg class="chart" id="ring" viewBox="-163 -157 326 314" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Gráfica del mes por categoría. Tocá un ícono para anotar"></svg>
+    <svg class="chart" id="ring" viewBox="-163 -157 326 314" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Gráfica de gastos por categoría. Tocá un ícono para anotar, mantenelo apretado para ver cuánto gastaste"></svg>
     <div id="hhint"></div>
   </section>
   <section class="view" id="v-list" aria-labelledby="h-list">

@@ -13,7 +13,7 @@ const mk=a=>a.map(([id,n,i,c])=>({id,n,i,c}));
 const DEF={moneda:'UYU',miembros:['Yo'],
  gasto:mk([['comida','Comida','cart','#e8508a'],['rest','Restaurantes','fork','#2fb5a3'],['facturas','Facturas','receipt','#e5a800'],['coche','Coche','car','#64748b'],['salud','Salud','health','#e5484d'],['casa','Casa','house','#3aa7d9'],['regalos','Regalos','gift','#c05bd1'],['ofrenda','Ofrenda','hand','#5b7bd5'],['hijos','Hijos','kid','#f28c38'],['educ','Educación','book','#7a6cf0'],['ropa','Ropa','shirt','#9a6b4f'],['transp','Transporte','bus','#6b8e23'],['higiene','Higiene','brush','#00a86b'],['otros','Otros','dots','#0f3d2e']]),
  ingreso:mk([['sueldo','Sueldo','coins','#00a86b'],['ofrenda_i','Ofrenda','hand','#5b7bd5'],['otros_i','Otros ingresos','plus','#2fb5a3']]),
- cuentas:[{id:'efectivo',n:'Efectivo',i:'cash',mon:'UYU',ini:0},{id:'ofrendas',n:'Ofrendas',i:'hand',mon:'UYU',ini:0}]};
+ cuentas:[{id:'efectivo',n:'Efectivo',i:'cash',mon:'UYU',ini:0}]};
 const CFG=window.GASTOS_CONFIG||{};
 const hasCloud=!!(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase);
 let sb=null,mode='local',fam=null,me=null,chan=null,flushing=false;
@@ -135,10 +135,10 @@ const renderTop=()=>{const yr=per==='año',lab=yr?month.slice(0,4):mname(month,m
   if(a){$('#acctn').textContent=a.n;$('#acctl').textContent=fmt(saldo(a),a.mon);$('#accti').innerHTML=icon(a.i)}
   else{const tot=cfg.cuentas.filter(x=>x.mon===cfg.moneda).reduce((s,x)=>s+saldo(x),0);$('#acctn').textContent=cfg.cuentas.length>1?'Todas las cuentas':cfg.cuentas[0]?.n||'Cuenta';$('#acctl').textContent=fmt(tot,cfg.moneda);$('#accti').innerHTML=icon('wallet')}};
 
-const renderHome=()=>{const mon=curMon(),inM=all().filter(([,m])=>m.fecha.startsWith(pk()));let ti=0,to=0,n=0,other=0;const by={};
+const renderHome=()=>{ui.t='gasto';const mon=curMon(),inM=all().filter(([,m])=>m.fecha.startsWith(pk()));let ti=0,to=0,n=0,other=0;const by={};
   for(const[,m]of inM){const f=flow(m);if(!f){if(m.tipo!=='transferencia'&&m.moneda!==mon&&(!ui.acct||m.cuenta===ui.acct))other++;continue}n++;if(f.t==='ingreso')ti+=f.v;else to+=f.v;
     if(f.t===ui.t){const k=f.tr?'__tr':m.categoria;by[k]=(by[k]||0)+f.v}}
-  const b=ti-to,kf=v=>v>=1e6?(mon==='USD'?'US$ ':'$ ')+(v/1e6).toLocaleString('es-UY',{maximumFractionDigits:2})+' M':fmt(v,mon);$('#kin').textContent=kf(ti);$('#kout').textContent=kf(to);$('#kbal').textContent=(b<0?'−':'')+kf(Math.abs(b));$('#kbal').parentElement.classList.toggle('neg',b<0);
+  const b=ti-to,kf=v=>v>=1e6?(mon==='USD'?'US$ ':'$ ')+(v/1e6).toLocaleString('es-UY',{maximumFractionDigits:2})+' M':fmt(v,mon);
   const tot=ui.t==='gasto'?to:ti,cats=cfg[ui.t],TR={id:'__tr',n:'Transferencias',i:'swap',c:'#94a3a0'},P=ui.t==='gasto'&&mon===cfg.moneda?presu():{};
   const cOf=k=>k==='__tr'?TR:catOf(ui.t,k);
   const segs=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({k,v,c:cOf(k)}));
@@ -148,9 +148,9 @@ const renderHome=()=>{const mon=curMon(),inM=all().filter(([,m])=>m.fecha.starts
   for(const g of segs){let best=-1,bd=1e9;for(let i=0;i<N;i++)if(!slot[i]){const d=dist(i*step,g.mid);if(d<bd){bd=d;best=i}}if(best>=0)slot[best]=g}
   let ei=0;for(let i=0;i<N&&ei<extra.length;i++)if(!slot[i])slot[i]={k:extra[ei].id,v:0,c:extra[ei++]};
   const R=70,W=18,RI=114,RL=143,pt=(a,r)=>{const t=(a-90)*Math.PI/180;return[r*Math.cos(t),r*Math.sin(t)]},f1=x=>x.toFixed(1);
-  const arc=(a0,a1,col)=>{if(a1-a0>=359.9)return`<circle class="sg" pathLength="1" r="${R}" fill="none" stroke="${col}" stroke-width="${W}"/>`;const g=Math.min(1.2,(a1-a0)/4),[x0,y0]=pt(a0+g/2,R),[x1,y1]=pt(a1-g/2,R);return`<path class="sg" pathLength="1" d="M${f1(x0)} ${f1(y0)}A${R} ${R} 0 ${a1-a0>180?1:0} 1 ${f1(x1)} ${f1(y1)}" fill="none" stroke="${col}" stroke-width="${W}"/>`};
+  const arc=(a0,a1,col,k='')=>{if(a1-a0>=359.9)return`<circle class="sg" data-k="${esc(k)}" pathLength="1" r="${R}" fill="none" stroke="${col}" stroke-width="${W}"/>`;const g=Math.min(1.2,(a1-a0)/4),[x0,y0]=pt(a0+g/2,R),[x1,y1]=pt(a1-g/2,R);return`<path class="sg" data-k="${esc(k)}" pathLength="1" d="M${f1(x0)} ${f1(y0)}A${R} ${R} 0 ${a1-a0>180?1:0} 1 ${f1(x1)} ${f1(y1)}" fill="none" stroke="${col}" stroke-width="${W}"/>`};
   let h=`<circle r="${R}" fill="none" class="track" stroke-width="${W}"/>`;
-  if(tot>0)for(const g of segs)h+=arc(g.a0,g.a1,g.c.c);
+  if(tot>0)for(const g of segs)h+=arc(g.a0,g.a1,g.c.c,g.k);
   let lines='',ics='';
   slot.forEach((g,i)=>{if(!g)return;const a=i*step,[x,y]=pt(a,RI),c=g.c,pct=tot>0&&g.v?Math.max(1,Math.round(g.v/tot*100)):0,over=P[g.k]&&g.v>P[g.k];
     if(g.v&&tot>0){const[sx,sy]=pt(g.mid,R+W/2+1),[mx,my]=pt(g.mid,R+W/2+9),dx=mx-x,dy=my-y,L=Math.hypot(dx,dy)||1,ex=x+dx/L*20,ey=y+dy/L*20;
@@ -158,8 +158,8 @@ const renderHome=()=>{const mon=curMon(),inM=all().filter(([,m])=>m.fecha.starts
     const[lx,ly]=pt(a,RL),tap=g.k!=='__tr';
     ics+=`<g class="hi${g.v?'':' zero'}"${tap?` role="button" tabindex="0" data-c="${esc(g.k)}"`:''} aria-label="${esc(c.n)}${g.v?`, ${pct}%, ${esc(fmt(g.v,mon))}`:''}${tap?'. Anotar':''}" transform="translate(${f1(x)} ${f1(y)})"><title>${esc(c.n)}${g.v?' · '+esc(fmt(g.v,mon)):''}</title><circle r="18" fill="${c.c}"/><use href="#i-${IC[c.i]?c.i:'dots'}" x="-11" y="-11" width="22" height="22" class="hic"/>${over?'<circle cx="13" cy="-13" r="5.5" class="ovr"/>':''}</g>`
       +(g.v?`<text class="hp${over?' ov':''}" x="${f1(lx)}" y="${f1(ly+4)}" text-anchor="middle">${pct}%</text>`:'')});
-  const big=fmt(tot,mon),fs=Math.min(22,100/(big.length*.58)).toFixed(1),lab=ui.t==='gasto'?'gastado':'ingresado';
-  h+=lines+`<g class="ctr" role="button" tabindex="0" id="ctr" aria-label="${esc(big)} ${lab}. Ver movimientos"><circle r="${R-W/2-2}" class="hole"/><text y="-12" text-anchor="middle" class="cl">${ui.t==='gasto'?'Gastos':'Ingresos'}</text><text y="10" text-anchor="middle" class="cv ${ui.t==='gasto'?'out':'in'}" font-size="${fs}">${esc(big)}</text><text y="28" text-anchor="middle" class="cc">${n?`${n} mov.${other?` · ${other} en otra moneda`:''}`:'Sin movimientos'}</text><text y="42" text-anchor="middle" class="cm">Ver lista ›</text></g>`+ics;
+  const fI=fmt(ti,mon),fO=fmt(to,mon),fs=Math.min(19,104/((Math.max(fI.length,fO.length)+1)*.6)),y2=(-8+fs*1.15).toFixed(1);HD={by,to,mon};
+  h+=lines+`<g class="ctr" role="button" tabindex="0" id="ctr" aria-label="Ingresos ${esc(fI)}, gastos ${esc(fO)}, balance ${esc(fmt(b,mon))}. Ver movimientos"><circle r="${R-W/2-2}" class="hole"/><g id="cdef"><text y="-8" text-anchor="middle" class="cv in" font-size="${fs.toFixed(1)}">+${esc(fI)}</text><text y="${y2}" text-anchor="middle" class="cv out" font-size="${fs.toFixed(1)}">−${esc(fO)}</text><text y="31" text-anchor="middle" class="cc">Balance ${b<0?'−':''}${esc(fmt(Math.abs(b),mon))}</text><text y="44" text-anchor="middle" class="cm">Ver lista ›</text></g><g id="cdet" style="display:none"></g></g>`+ics;
   $('#ring').innerHTML=h;
   /* pista o presupuesto debajo de la dona */
   const T=presuTot(),hint=$('#hhint');
@@ -180,7 +180,18 @@ const fitHome=()=>{const el=$('#ring');if(!el)return;if(innerWidth>=900){el.styl
   if(view!=='v-home')return;el.style.height='200px';const nb=$('#nav').getBoundingClientRect().height,extra=$('#v-home').getBoundingClientRect().bottom-(innerHeight-nb-12);
   el.style.height=Math.max(200,Math.min(480,200-extra))+'px'};
 addEventListener('resize',()=>requestAnimationFrame(fitHome));
-const hTap=e=>{const g=e.target.closest('[data-c],#ctr');if(!g)return;if(g.id==='ctr')show('v-list');else openAdd(ui.t,{categoria:g.dataset.c})};
+let HD={by:{},to:0,mon:'UYU'},lpT=null,lpOn=false,lpH=null;
+const showCat=k=>{const c=catOf('gasto',k),v=HD.by[k]||0,p=HD.to?Math.max(1,Math.round(v/HD.to*100)):0,t=fmt(v,HD.mon),fs=Math.min(21,104/((t.length+1)*.6)).toFixed(1),d=$('#cdet');if(!d)return;clearTimeout(lpH);
+  $('#cdef').style.display='none';d.innerHTML=`<text y="-16" text-anchor="middle" class="cl">${esc(c.n)}</text><text y="8" text-anchor="middle" class="cv out" font-size="${fs}">−${esc(t)}</text><text y="27" text-anchor="middle" class="cc">${v?`${p}% de los gastos`:`Sin gastos este ${per==='año'?'año':'mes'}`}</text><text y="41" text-anchor="middle" class="cm" style="fill:${c.c}">Tocá para anotar</text>`;d.style.display='';
+  $$('#ring .hi[data-c],#ring .sg[data-k]').forEach(x=>x.classList.toggle('dim',(x.dataset.c??x.dataset.k)!==k))};
+const hideCat=()=>{const d=$('#cdet');if(!d)return;d.style.display='none';$('#cdef').style.display='';$$('#ring .dim').forEach(x=>x.classList.remove('dim'))};
+$('#ring').addEventListener('pointerdown',e=>{const g=e.target.closest('.hi[data-c]');lpOn=false;clearTimeout(lpT);if(!g)return;lpT=setTimeout(()=>{lpOn=true;showCat(g.dataset.c);navigator.vibrate?.(12)},380)});
+const lpEnd=()=>{clearTimeout(lpT);if(lpOn){clearTimeout(lpH);lpH=setTimeout(hideCat,1800)}};
+['pointerup','pointercancel'].forEach(ev=>$('#ring').addEventListener(ev,lpEnd));
+$('#ring').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const g=e.target.closest('.hi[data-c]');if(g)showCat(g.dataset.c)});
+$('#ring').addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&e.target.closest('.hi[data-c]')&&!e.relatedTarget?.closest?.('.hi[data-c]'))hideCat()});
+$('#ring').addEventListener('contextmenu',e=>{if(e.target.closest('.hi'))e.preventDefault()});
+const hTap=e=>{if(lpOn){lpOn=false;return}const g=e.target.closest('[data-c],#ctr');if(!g)return;if(g.id==='ctr')show('v-list');else openAdd(ui.t,{categoria:g.dataset.c})};
 $('#ring').onclick=hTap;$('#ring').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hTap(e)}};
 $$('#hseg button').forEach(b=>b.onclick=()=>{ui.t=b.dataset.t;$$('#hseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderHome()});
 
@@ -333,20 +344,20 @@ const paintAdd=()=>{const t=F.tipo,acc=accOf(F.cuenta),sym=acc.mon==='USD'?'US$'
   let mid='';
   if(t==='transferencia'){const diff=F.cuenta_destino&&accOf(F.cuenta).mon!==accOf(F.cuenta_destino).mon;
     mid=`<div class="trf">${sel('fa',accItems,F.cuenta,acc.n,accOf(F.cuenta).i)}<span class="arr">${icon('chevr')}</span>${sel('fb',accItems.filter(a=>a.id!==F.cuenta),F.cuenta_destino,accOf(F.cuenta_destino).n,accOf(F.cuenta_destino).i)}</div>${diff?`<input class="fld" id="fmd" inputmode="decimal" placeholder="Monto que llega (${accOf(F.cuenta_destino).mon==='USD'?'US$':'$'})" value="${esc(F.md)}">`:''}`}
-  else if(F.pick||!c)mid=`<div class="lbl">¿En qué categoría?</div><div class="cats pick" id="pcats">${cfg[t].map(x=>`<button type="button" class="cat" aria-pressed="${x.id===F.categoria}" data-c="${esc(x.id)}"><span class="dot" style="background:${x.c}">${icon(x.i)}</span><span class="n">${esc(x.n)}</span></button>`).join('')}</div>`;
+  else if(F.pick||!c)mid=`<div class="lbl">¿En qué categoría?</div><div class="cats pick" id="pcats">${cfg[t].map(x=>`<button type="button" class="cat" aria-pressed="${x.id===F.categoria}" data-c="${esc(x.id)}"><span class="dot" style="background:${x.c}">${icon(x.i)}</span><span class="n">${esc(x.n)}</span></button>`).join('')}</div><button type="button" class="lnk catedit" id="cated">${icon('tag')}Agregar o editar categorías</button>`;
   else{const sg=noteSugs(t,F.categoria).filter(s=>s!==F.nota);
     mid=`<button type="button" class="selcat" id="chg"><span class="dot" style="background:${c.c}">${icon(c.i)}</span><span class="tx"><b>${esc(c.n)}</b><small>Tocá para cambiar la categoría</small></span>${icon('chev','i')}</button>
      <input class="fld note" id="fnota" maxlength="140" placeholder="Nota (opcional): ej. supermercado" value="${esc(F.nota)}" aria-label="Nota">${sg.length?`<div class="sugs" id="sugs">${sg.map(s=>`<button type="button" class="chip">${esc(s)}</button>`).join('')}</div>`:''}`}
   $('#sheet').innerHTML=`<div class="shd ka"><div class="seg tseg" id="tseg">${[['gasto','Gasto'],['ingreso','Ingreso'],['transferencia','Transferencia']].filter(([k])=>k!=='transferencia'||cfg.cuentas.length>1||t==='transferencia').map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${k===t}">${n}</button>`).join('')}</div>${F.id?`<button class="ib danger" id="fdel" aria-label="Borrar">${icon('trash')}</button>`:''}<button class="ib" id="sclose" aria-label="Cerrar">${icon('x')}</button></div>
    <div class="amtbox ${cls}"><span class="cur">${sym}</span><span class="amv" id="av">${F.ex?esc(showAmt(v)):'0'}</span>${/[+\-]/.test(F.ex.slice(1))?`<small class="ex">${esc(F.ex.replace(/\+/g,' + ').replace(/(.)-/g,'$1 − '))}</small>`:''}</div>
-   <div class="metas"><label class="mchip">${icon('cal')}<span>${esc(dlab2)}</span><input type="date" id="fdate" value="${esc(F.fecha)}" aria-label="Fecha"></label>${t!=='transferencia'&&cfg.cuentas.length>1?sel('facc',accItems,F.cuenta,acc.n,acc.i):''}${t!=='transferencia'&&cfg.miembros.length>1?sel('fwho',[{id:'',n:'¿Quién?'},...cfg.miembros.map(n=>({id:n,n}))],F.quien||'',F.quien||'¿Quién?','users'):''}</div>
+   <div class="metas"><label class="mchip">${icon('cal')}<span>${esc(dlab2)}</span><input type="date" id="fdate" value="${esc(F.fecha)}" aria-label="Fecha"></label>${t!=='transferencia'&&cfg.cuentas.length>1?sel('facc',[...accItems,{id:'__edit',n:'Editar cuentas…'}],F.cuenta,acc.n,acc.i):''}${t!=='transferencia'&&cfg.miembros.length>1?sel('fwho',[{id:'',n:'¿Quién?'},...cfg.miembros.map(n=>({id:n,n}))],F.quien||'',F.quien||'¿Quién?','users'):''}</div>
    <div class="mid">${mid}</div>
    <div class="kp" id="kp">${['7','8','9','⌫','4','5','6','+','1','2','3','−',',','0'].map(k=>`<button type="button" data-k="${k}" class="${/[⌫+−]/.test(k)?'op':''}"${k==='⌫'?' aria-label="Borrar número"':''}>${k}</button>`).join('')}<button type="button" class="ok ${cls}" id="fok">${icon('check')}<span>${F.id?'Guardar':'Listo'}</span></button></div>`;
   $('#sclose').onclick=closeDlg;
   $('#tseg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.dataset.t===F.tipo)return;F.tipo=b.dataset.t;if(F.tipo!=='transferencia'&&!cfg[F.tipo].some(x=>x.id===F.categoria)){F.categoria=null;F.pick=true}paintAdd()};
   $('#kp').onclick=e=>{const b=e.target.closest('[data-k]');if(b)kpKey(b.dataset.k)};$('#fok').onclick=saveAdd;
   $('#fdate').onchange=e=>{F.fecha=e.target.value||today();paintAdd()};
-  if($('#facc'))$('#facc').onchange=e=>{F.cuenta=e.target.value;paintAdd()};if($('#fwho'))$('#fwho').onchange=e=>{F.quien=e.target.value||null;paintAdd()};
+  if($('#facc'))$('#facc').onchange=e=>{if(e.target.value==='__edit'){dlg.classList.remove('kpad');return openAccounts()}F.cuenta=e.target.value;paintAdd()};if($('#cated'))$('#cated').onclick=()=>{dlg.classList.remove('kpad');openCats(F.tipo)};if($('#fwho'))$('#fwho').onchange=e=>{F.quien=e.target.value||null;paintAdd()};
   if($('#fa'))$('#fa').onchange=e=>{F.cuenta=e.target.value;if(F.cuenta_destino===F.cuenta)F.cuenta_destino=cfg.cuentas.find(a=>a.id!==F.cuenta)?.id;paintAdd()};
   if($('#fb'))$('#fb').onchange=e=>{F.cuenta_destino=e.target.value;paintAdd()};if($('#fmd'))$('#fmd').oninput=e=>{F.md=e.target.value};
   if($('#pcats'))$('#pcats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){F.categoria=b.dataset.c;F.pick=false;paintAdd()}};
@@ -380,7 +391,7 @@ $('#acctb').onclick=()=>{const rows=[{id:'',n:'Todas las cuentas',i:'wallet'},..
   $('#sheet .menu').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;ui.acct=b.dataset.a||null;saveUi();closeDlg();render()};$('#toacc').onclick=openAccounts};
 
 /* guía de primeros pasos */
-const TOUR=[['#ring','Anotá en 2 toques','Tocá el ícono de una categoría, escribí el monto y listo.'],['#nav .acts','Gasto o ingreso','También podés usar <b class="out">−</b> para un gasto y <b class="in">+</b> para un ingreso.'],['.mbar','Cambiá de mes','Usá las flechas o deslizá la pantalla hacia los costados.'],['#nav [data-v=v-budget]','Ponete topes','En Presupuesto elegís cuánto gastar por categoría y ves cuánto te queda.'],['#menub','Todo lo demás','Categorías, cuentas, familia e <b>Importar de Monefy</b> están en el menú.']];
+const TOUR=[['#ring','Anotá en 2 toques','Tocá el ícono de una categoría, escribí el monto y listo. Si lo mantenés apretado, ves cuánto gastaste en esa categoría.'],['#nav .acts','Gasto o ingreso','También podés usar <b class="out">−</b> para un gasto y <b class="in">+</b> para un ingreso.'],['.mbar','Cambiá de mes','Usá las flechas o deslizá la pantalla hacia los costados.'],['#nav [data-v=v-budget]','Ponete topes','En Presupuesto elegís cuánto gastar por categoría y ves cuánto te queda.'],['#menub','Todo lo demás','Categorías, cuentas, familia e <b>Importar de Monefy</b> están en el menú.']];
 let tourOn=false;const maybeTour=()=>{if(tourOn||lsGet('gf.tour',0)||document.body.classList.contains('gated')||dlg.open)return;tourOn=true;setTimeout(()=>tour(0),700)};
 const tour=i=>{$('#tour')?.remove();if(i>=TOUR.length){lsSet('gf.tour',1);tourOn=false;return}const[sel,t,d]=TOUR[i],el=$(sel);if(!el||!el.getClientRects().length)return tour(i+1);
   if(view!=='v-home'&&i===0)show('v-home');const r=el.getBoundingClientRect(),pad=6,below=r.top+r.height/2<innerHeight/2;
@@ -390,8 +401,8 @@ const tour=i=>{$('#tour')?.remove();if(i>=TOUR.length){lsSet('gf.tour',1);tourOn
 
 /* menú */
 const openMenu=()=>{openSheet('Menú',`<div class="menu">
-  <button class="mi" data-m="cat">${icon('tag')}<span>Categorías<small>Nombres, íconos y colores</small></span></button><button class="mi" data-m="acc">${icon('wallet')}Cuentas</button>
-  <button class="mi" data-m="fam">${icon('users')}Familia</button><button class="mi" data-m="set">${icon('gear')}Ajustes</button><button class="mi" data-m="imp">${icon('upload')}<span>Importar de Monefy<small>Traé tus años anteriores</small></span></button><button class="mi" data-m="help">${icon('help')}<span>Cómo se usa<small>Ver la guía de nuevo</small></span></button></div>`);
+  <button class="mi" data-m="cat">${icon('tag')}<span>Categorías<small>De gastos y de ingresos: agregar, cambiar o quitar</small></span></button><button class="mi" data-m="acc">${icon('wallet')}<span>Cuentas<small>Efectivo, tarjeta y cuál se usa por defecto</small></span></button>
+  <button class="mi" data-m="fam">${icon('users')}<span>Familia<small>Invitar y quién gasta</small></span></button><button class="mi" data-m="set">${icon('gear')}<span>Ajustes<small>Tema, moneda, instalar y exportar</small></span></button><button class="mi" data-m="imp">${icon('upload')}<span>Importar de Monefy<small>Traé tus años anteriores</small></span></button><button class="mi" data-m="help">${icon('help')}<span>Cómo se usa<small>Ver la guía de nuevo</small></span></button></div>`);
   $('#sheet .menu').onclick=e=>{const b=e.target.closest('[data-m]');if(b)({cat:()=>openCats('gasto'),acc:openAccounts,fam:openFamily,set:openSettings,imp:openImport,help:()=>{closeDlg();lsSet('gf.tour',0);tourOn=true;show('v-home');setTimeout(()=>tour(0),250)}})[b.dataset.m]()}};
 $('#menub').onclick=openMenu;
 
