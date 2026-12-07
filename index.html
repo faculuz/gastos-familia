@@ -21,7 +21,7 @@
    compu = riel lateral con la navegación, Inicio y Movimientos lado a lado. */
 :root{color-scheme:light dark;
  --bg:light-dark(#f3f5f2,#0b110e);--sf:light-dark(#fff,#131b17);--sf2:light-dark(#eef1ed,#1a241f);--ink:light-dark(#0e1512,#ecf4ef);--mut:light-dark(#5d6a63,#93a59b);
- --line:light-dark(#e2e7e3,#233129);--brand:#0f3d2e;--mint:#3ddc97;--in:light-dark(#0e9f62,#34d08a);--out:light-dark(#e5484d,#ff6b6f);--warn:#e8a100;
+ --line:light-dark(#e2e7e3,#233129);--brand:#0f3d2e;--hd:#0f3d2e;--mint:#3ddc97;--in:light-dark(#0e9f62,#34d08a);--out:light-dark(#e5484d,#ff6b6f);--warn:#e8a100;
  --sh:light-dark(0 1px 2px #0f3d2e14,0 1px 2px #0006);--sh2:light-dark(0 10px 30px #0f3d2e1f,0 10px 30px #0008);--r:22px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -50,9 +50,11 @@ svg.i.big{width:40px;height:40px;stroke-width:1.6;color:var(--mut)}
 .mbar{display:flex;align-items:center;justify-content:center;gap:6px;max-width:1240px;margin:0 auto;padding:2px 0 8px}
 .mbar .ib{width:40px;height:40px;background:var(--sf);box-shadow:var(--sh);border-radius:50%}
 #mcur{border:0;background:var(--sf);box-shadow:var(--sh);border-radius:999px;min-height:40px;padding:2px 20px;font-weight:800;font-size:16px;text-transform:capitalize;display:grid;place-content:center;justify-items:center;line-height:1.1;min-width:170px}
+#perseg{margin:0 0 0 6px;max-width:none;flex:none}#perseg button{min-height:34px;padding:0 12px;font-size:13.5px}
+@media(max-width:400px){#mcur{min-width:124px;padding:2px 12px}.mbar{gap:4px}#perseg button{padding:0 9px}}
 #mcur small{font-size:11px;font-weight:700;color:var(--in);text-transform:none}
 /* contenido */
-main{max-width:1240px;margin:0 auto;padding:0 12px calc(100px + env(safe-area-inset-bottom))}
+main{touch-action:pan-y;max-width:1240px;margin:0 auto;padding:0 12px calc(100px + env(safe-area-inset-bottom))}
 .view{display:none}.view.act{display:block}
 .card{background:var(--sf);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:12px}
 .card h3{margin:0;font-size:17px;font-weight:800}
@@ -71,7 +73,7 @@ main{max-width:1240px;margin:0 auto;padding:0 12px calc(100px + env(safe-area-in
 .seg button{flex:1;min-height:38px;border:0;border-radius:11px;background:none;font-weight:700;color:var(--mut);font-size:15px}
 .seg button[aria-pressed=true]{background:var(--sf);color:var(--ink);box-shadow:var(--sh)}
 .chart{display:block;width:100%;height:420px;margin:0 auto;overflow:visible;font-variant-numeric:tabular-nums}
-.chart .track{stroke:var(--sf2)}.chart .hole{fill:transparent}
+.chart .track{stroke:var(--sf2)}.chart.anim .sg{stroke-dasharray:1 1;animation:draw .6s cubic-bezier(.2,.8,.2,1) both}@keyframes draw{from{stroke-dashoffset:1}}.chart .hole{fill:transparent}
 .chart .hi,.chart .ctr{cursor:pointer;outline:none}
 .chart .hi circle{transition:transform .12s}
 .chart .hi:hover circle:first-of-type,.chart .hi:focus-visible circle:first-of-type{transform:scale(1.12)}
@@ -267,7 +269,7 @@ body.gated .top,body.gated .mbar,body.gated main,body.gated .nav{visibility:hidd
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{background:none;border:0;color:var(--mint);font-weight:800;min-height:36px}
 @media(min-width:900px){.toast{bottom:24px;margin-left:115px}}
-@media(prefers-reduced-motion:reduce){.toast,.chev,.tour .hole,.chart .hi circle{transition:none}}
+@media(prefers-reduced-motion:reduce){.chart.anim .sg{animation:none}.toast,.chev,.tour .hole,.chart .hi circle{transition:none}}
 </style>
 </head>
 <body>
@@ -301,7 +303,7 @@ body.gated .top,body.gated .mbar,body.gated main,body.gated .nav{visibility:hidd
     <button class="ib" id="menub" aria-label="Menú"><svg class="i"><use href="#i-menu"/></svg></button>
   </div>
 </header>
-<div class="mbar"><button class="ib" id="mprev" aria-label="Mes anterior"><svg class="i"><use href="#i-back"/></svg></button><button id="mcur" aria-label="Mes actual. Tocá para volver a hoy"></button><button class="ib" id="mnext" aria-label="Mes siguiente"><svg class="i"><use href="#i-chevr"/></svg></button></div>
+<div class="mbar"><button class="ib" id="mprev" aria-label="Mes anterior"><svg class="i"><use href="#i-back"/></svg></button><button id="mcur" aria-label="Mes actual. Tocá para volver a hoy"></button><button class="ib" id="mnext" aria-label="Mes siguiente"><svg class="i"><use href="#i-chevr"/></svg></button><div class="seg" id="perseg" role="group" aria-label="Ver por"><button data-p="mes" aria-pressed="true">Mes</button><button data-p="año" aria-pressed="false">Año</button></div></div>
 
 <main class="pair">
   <section class="view act" id="v-home" aria-label="Inicio">
