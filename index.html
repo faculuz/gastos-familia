@@ -84,6 +84,7 @@ main{touch-action:pan-y;max-width:1240px;margin:0 auto;padding:0 12px calc(100px
 .chart .hp{font-size:12px;font-weight:800;fill:var(--ink)}.chart .hp.ov{fill:var(--out)}
 .chart .cl{font-size:9.5px;font-weight:700;fill:var(--mut)}.chart .cv{font-weight:800}.chart .cv.out{fill:var(--out)}.chart .cv.in{fill:var(--in)}
 .chart .cc{font-size:8px;fill:var(--mut)}.chart .cm{font-size:8px;font-weight:800;fill:var(--in)}
+#hbal{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 12px 8px;font-variant-numeric:tabular-nums}#hbal span{font-size:14px;font-weight:700;color:var(--mut)}#hbal b{font-size:clamp(20px,6vw,24px);font-weight:800}
 #hhint{min-height:44px;display:grid;align-items:center}
 .tip{font-size:14px;color:var(--mut);text-align:center;padding:4px 8px;line-height:1.35}
 .tip b{color:var(--ink)}
@@ -173,7 +174,7 @@ dialog::backdrop{background:#0009}
 .sheet{padding:0 16px calc(16px + env(safe-area-inset-bottom))}
 .shd{display:flex;align-items:center;gap:8px;position:sticky;top:0;background:var(--sf);padding:12px 0 8px;z-index:1}
 .shd h3{flex:1;margin:0;font-size:19px;font-weight:800}
-.shd.ka .tseg{flex:1;margin:0;max-width:none}
+.shd.ka .tseg{flex:1;margin:0;max-width:none}.shd.ka .tseg button{padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib.danger{color:var(--out)}
 /* teclado de anotar */
 dialog.kpad{height:94dvh}
@@ -192,7 +193,7 @@ dialog.kpad .sheet{height:100%;display:flex;flex-direction:column;padding-bottom
 .selcat .tx{flex:1;line-height:1.2}.selcat b{font-size:17px}.selcat small{display:block;color:var(--mut);font-size:12.5px}
 .selcat>svg.i:last-child{color:var(--mut)}
 .fld.note{margin-top:8px}
-.sugs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}.sugs .chip{white-space:nowrap;min-height:36px;font-size:13.5px}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;padding:8px 0 2px;scrollbar-width:none}.sugs .chip{flex:none;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:22px;white-space:nowrap;min-height:36px;font-size:13.5px}
 .trf{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}.trf .mchip{min-height:48px;font-size:15px;padding:6px 14px}.trf .arr{color:var(--mut)}
 .trf+.fld{margin-top:10px}
 .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
@@ -308,6 +309,7 @@ body.gated .top,body.gated .mbar,body.gated main,body.gated .nav{visibility:hidd
 <main class="pair">
   <section class="view act" id="v-home" aria-label="Inicio">
     <svg class="chart" id="ring" viewBox="-163 -157 326 314" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Gráfica de gastos por categoría. Tocá un ícono para anotar, mantenelo apretado para ver cuánto gastaste"></svg>
+    <div id="hbal"></div>
     <div id="hhint"></div>
   </section>
   <section class="view" id="v-list" aria-labelledby="h-list">
