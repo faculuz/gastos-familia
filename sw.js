@@ -1,5 +1,5 @@
 // Service worker: guarda la app para que abra sin conexión. Los datos van por Supabase (no se cachean aquí).
-const V = 'gastos-v12';
+const V = 'gastos-v13';
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
 const SHELL = ['./', './index.html', './app.js', './config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-180.png'];
@@ -12,10 +12,10 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
-  if (e.request.url === LIB) { e.respondWith(caches.match(LIB).then(h => h || fetch(e.request).then(r => { const c = r.clone(); caches.open(V).then(x => x.put(LIB, c)); return r; }))); return; }
+  if (e.request.url === LIB) { e.respondWith(caches.match(LIB).then(h => h || fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(LIB, c)); } return r; }))); return; }
   if (u.origin !== location.origin) return;
   if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(V).then(x => x.put('./index.html', c)); return r; })
+    e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put('./index.html', c)); } return r; })
       .catch(() => caches.match('./index.html')));
     return;
   }
