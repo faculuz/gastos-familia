@@ -136,41 +136,39 @@ main{touch-action:pan-y;max-width:1240px;margin:0 auto;padding:0 12px calc(156px
 .vsub{font-size:13px;color:var(--mut);font-weight:600}
 
 /* inicio */
-#v-home{
+#v-home{display:grid;gap:12px}
+#v-home:not(.act){display:none}
+.hhero{
  background:var(--sf);border-radius:var(--r);border:1px solid var(--hair);
- box-shadow:var(--sh1);padding:12px 10px 12px;
+ box-shadow:var(--sh1);padding:16px 14px 14px;display:grid;gap:10px;
 }
 .seg{display:flex;background:var(--sf2);border-radius:14px;padding:3px;margin:0 auto 4px;max-width:300px}
 .seg button{flex:1;min-height:36px;border:0;border-radius:11px;background:none;font-weight:700;color:var(--mut);font-size:14px}
 .seg button[aria-pressed=true]{background:var(--sf);color:var(--ink);box-shadow:var(--sh)}
 .chart{
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
- display:block;width:100%;height:390px;margin:0 auto;overflow:visible;
+ display:block;width:100%;max-width:250px;height:224px;margin:0 auto;overflow:visible;
  font-variant-numeric:tabular-nums;
 }
 .chart .track{stroke:var(--sf2)}
+.chart .sg{transition:opacity .18s,stroke-width .18s var(--ease);cursor:pointer}
+.chart .sg:hover{stroke-width:25}
 .chart.anim .sg{stroke-dasharray:1 1;animation:draw .6s var(--ease) both}
 @keyframes draw{from{stroke-dashoffset:1}}
 .chart .hole{fill:transparent}
-.chart .hi,.chart .ctr{cursor:pointer;outline:none}
-.chart .hi circle.bg{transition:transform .16s var(--ease),filter .16s}
-.chart .hi:hover circle.bg,.chart .hi:focus-visible circle.bg{transform:scale(1.12);filter:brightness(1.06)}
-.chart .hi:focus-visible circle.bg,.chart .ctr:focus-visible .hole{stroke:var(--ink);stroke-width:2.5}
-.chart .hi.zero{opacity:.38}
-.chart .hi,.chart .sg,.chart .ln,.chart .hp{transition:opacity .16s}
-.chart .dim{opacity:.18!important}
-.chart .hic{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.chart .ovr{fill:var(--out);stroke:var(--sf);stroke-width:2.2}
-.chart .hp{font-size:11px;font-weight:800;fill:var(--mut)}
-.chart .hp.ov{fill:var(--out)}
-.chart .cl{font-size:10px;font-weight:700;fill:var(--mut)}
-.chart .cv{font-weight:800;letter-spacing:-.02em}.chart .cv.out{fill:var(--out)}.chart .cv.in{fill:var(--in)}
-.chart .cc{font-size:8.5px;font-weight:600;fill:var(--mut)}.chart .cm{font-size:8.5px;font-weight:800;fill:var(--in)}
+.chart .ctr{cursor:pointer;outline:none}
+.chart .ctr:focus-visible .hole{stroke:var(--ink);stroke-width:2.5}
+.chart .dim{opacity:.2!important}
+.chart .cl{font-size:11px;font-weight:700;fill:var(--mut)}
+.chart .cv{font-weight:800;letter-spacing:-.025em}.chart .cv.out{fill:var(--out)}.chart .cv.in{fill:var(--in)}
+.chart .cc{font-size:10px;font-weight:700;fill:var(--mut)}
+.chart .ci{font-size:10.5px;font-weight:700;fill:var(--in)}
+.chart .cm{font-size:10px;font-weight:800;fill:var(--in)}
 
 /* balance strip debajo de la dona */
 #hbal{
  display:flex;align-items:center;justify-content:space-between;gap:10px;
- padding:10px 14px;margin:4px 4px 6px;border-radius:18px;
+ padding:11px 14px;border-radius:18px;
  background:var(--sf2);font-variant-numeric:tabular-nums;
 }
 #hbal .blab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -180,7 +178,33 @@ main{touch-action:pan-y;max-width:1240px;margin:0 auto;padding:0 12px calc(156px
  background:var(--in-soft);color:var(--in);
 }
 #hbal b{font-size:clamp(19px,5.5vw,23px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
-#hhint{display:grid;gap:6px;align-items:center;padding:0 4px}#hhint:empty{display:none}
+#hhint{display:grid;gap:6px;align-items:center}#hhint:empty{display:none}
+
+/* lista de categorías en Inicio */
+#hcats{margin-bottom:0;padding:14px 12px}
+#hcats .ch{margin:0 4px 8px}
+#hcats .ch h3{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.hlist{display:grid;gap:2px}
+.hrow{
+ width:100%;border:0;background:none;display:flex;align-items:center;gap:12px;
+ padding:9px 8px;border-radius:16px;text-align:left;transition:background-color .15s,opacity .16s,transform .12s var(--ease);
+}
+.hrow:hover,.hrow.on{background:var(--sf2)}
+.hrow.dim{opacity:.42}
+.hrow .dot{position:relative}
+.hrow .ovr-dot{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:var(--out);border:2px solid var(--sf)}
+.hrow .hx{flex:1;min-width:0;display:grid;gap:5px}
+.hrow .ht{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.hrow .hn{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .hn small{font-size:12px;font-weight:700;color:var(--out);margin-left:5px}
+.hrow .ha{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
+.hrow .hb{display:flex;align-items:center;gap:8px}
+.hrow .hb .pbar{flex:1;height:6px}
+.hrow .hpct{font-size:12px;font-weight:800;color:var(--mut);min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
+.hrow .hpct.ov{color:var(--out)}
+.hmore-grid{margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.hmore-btn{border:0;background:none;color:var(--in);font-size:13px;font-weight:800;padding:4px 6px;border-radius:10px}
+.hmore-btn:hover{background:var(--sf2)}
 .hup{
  display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;
  border:0;background:none;color:var(--mut);font-size:12px;font-weight:700;padding:6px 0 2px;
@@ -383,7 +407,7 @@ main{touch-action:pan-y;max-width:1240px;margin:0 auto;padding:0 12px calc(156px
  main{padding:0 24px 48px}
  main.pair{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:18px;align-items:start}
  main.pair #v-list{display:block}
- #v-home{padding:16px 14px 14px}.chart{height:430px}
+ .hhero{padding:20px 18px 16px}.chart{max-width:270px;height:252px}
  .rep-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
  .rep-grid .wide{grid-column:1/-1}
  .chart .cm.vl{display:none}
@@ -645,9 +669,12 @@ body.gated .top,body.gated .mbar,body.gated main,body.gated .nav{visibility:hidd
 
 <main class="pair">
   <section class="view act" id="v-home" aria-label="Inicio">
-    <svg class="chart" id="ring" viewBox="-178 -168 356 336" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Gráfica de gastos por categoría. Tocá un ícono para anotar, mantenelo apretado para ver cuánto gastaste"></svg>
-    <div id="hbal"></div>
-    <div id="hhint"></div>
+    <div class="hhero">
+      <svg class="chart" id="ring" viewBox="-114 -114 228 228" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Gráfica de gastos por categoría. Tocá un segmento para ver cuánto gastaste"></svg>
+      <div id="hbal"></div>
+      <div id="hhint"></div>
+    </div>
+    <div class="card" id="hcats"></div>
     <button class="hup" id="hup" aria-label="Ver movimientos"><svg class="i"><use href="#i-chev"/></svg>Deslizá hacia arriba para ver los movimientos</button>
   </section>
   <section class="view" id="v-list" aria-labelledby="h-list">

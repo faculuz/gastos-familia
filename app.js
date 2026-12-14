@@ -139,67 +139,70 @@ const renderTop=()=>{const yr=per==='año',lab=yr?month.slice(0,4):mname(month,m
   if(a){$('#acctn').textContent=a.n;$('#acctl').textContent=fmt(saldo(a),a.mon);$('#accti').innerHTML=icon(a.i)}
   else{const tot=cfg.cuentas.filter(x=>x.mon===cfg.moneda).reduce((s,x)=>s+saldo(x),0);$('#acctn').textContent=cfg.cuentas.length>1?'Todas las cuentas':cfg.cuentas[0]?.n||'Cuenta';$('#acctl').textContent=fmt(tot,cfg.moneda);$('#accti').innerHTML=icon('wallet')}};
 
+let showAllCats=false;
 const renderHome=()=>{ui.t='gasto';const mon=curMon(),inM=all().filter(([,m])=>m.fecha.startsWith(pk()));let ti=0,to=0,n=0,other=0;const by={};
   for(const[,m]of inM){const f=flow(m);if(!f){if(m.tipo!=='transferencia'&&m.moneda!==mon&&(!ui.acct||m.cuenta===ui.acct))other++;continue}n++;if(f.t==='ingreso')ti+=f.v;else to+=f.v;
     if(f.t==='gasto'){const k=f.tr?'__tr':m.categoria;by[k]=(by[k]||0)+f.v}}
   const b=ti-to,tot=to,cats=cfg.gasto,TR={id:'__tr',n:'Transferencias',i:'swap',c:'#94a3a0'},P=mon===cfg.moneda&&per==='mes'?presu():{};
   const cOf=k=>k==='__tr'?TR:catOf('gasto',k);
   const segs=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({k,v,c:cOf(k)}));
-  let acc=0;for(const g of segs){g.a0=acc/tot*360;acc+=g.v;g.a1=acc/tot*360;g.mid=(g.a0+g.a1)/2}
-  const extra=cats.filter(c=>!by[c.id]);const N=Math.max(6,Math.min(16,segs.length+extra.length));
-  const slot=Array(N).fill(null),step=360/N,dist=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
-  for(const g of segs){let best=-1,bd=1e9;for(let i=0;i<N;i++)if(!slot[i]){const d=dist(i*step,g.mid);if(d<bd){bd=d;best=i}}if(best>=0)slot[best]=g}
-  let ei=0;for(let i=0;i<N&&ei<extra.length;i++)if(!slot[i])slot[i]={k:extra[ei].id,v:0,c:extra[ei++]};
-  const R=68,W=18,RI=116,RL=148,pt=(a,r)=>{const t=(a-90)*Math.PI/180;return[r*Math.cos(t),r*Math.sin(t)]},f1=x=>x.toFixed(1);
-  const arc=(a0,a1,col,k='')=>{if(a1-a0>=359.9)return`<circle class="sg" data-k="${esc(k)}" pathLength="1" r="${R}" fill="none" stroke="${col}" stroke-width="${W}"/>`;const g=Math.min(1.4,(a1-a0)/4),[x0,y0]=pt(a0+g/2,R),[x1,y1]=pt(a1-g/2,R);return`<path class="sg" data-k="${esc(k)}" pathLength="1" d="M${f1(x0)} ${f1(y0)}A${R} ${R} 0 ${a1-a0>180?1:0} 1 ${f1(x1)} ${f1(y1)}" fill="none" stroke="${col}" stroke-width="${W}" stroke-linecap="butt"/>`};
+  /* en la dona mostramos hasta 5 segmentos principales + "Otras" si hay más, para que sea súper limpia */
+  const MAXD=5;let dsegs=segs;
+  if(segs.length>MAXD+1){const top=segs.slice(0,MAXD),restV=segs.slice(MAXD).reduce((s,g)=>s+g.v,0);dsegs=[...top,{k:'__oth',v:restV,c:{id:'__oth',n:'Otras categorías',i:'dots',c:'#94a3b8'}}]}
+  let acc=0;for(const g of dsegs){g.a0=acc/tot*360;acc+=g.v;g.a1=acc/tot*360}
+  const R=88,W=22,pt=(a,r)=>{const t=(a-90)*Math.PI/180;return[r*Math.cos(t),r*Math.sin(t)]},f1=x=>x.toFixed(1);
+  const arc=(a0,a1,col,k='')=>{if(a1-a0>=359.9)return`<circle class="sg" data-k="${esc(k)}" pathLength="1" r="${R}" fill="none" stroke="${col}" stroke-width="${W}"/>`;const g=Math.min(2,(a1-a0)/4),[x0,y0]=pt(a0+g/2,R),[x1,y1]=pt(a1-g/2,R);return`<path class="sg" data-k="${esc(k)}" pathLength="1" d="M${f1(x0)} ${f1(y0)}A${R} ${R} 0 ${a1-a0>180?1:0} 1 ${f1(x1)} ${f1(y1)}" fill="none" stroke="${col}" stroke-width="${W}" stroke-linecap="butt"/>`};
   let h=`<circle r="${R}" fill="none" class="track" stroke-width="${W}"/>`;
-  if(tot>0)for(const g of segs)h+=arc(g.a0,g.a1,g.c.c,g.k);
-  let lines='',ics='';
-  slot.forEach((g,i)=>{if(!g)return;const a=i*step,rad=(a-90)*Math.PI/180,[x,y]=pt(a,RI),c=g.c,pct=tot>0&&g.v?Math.max(1,Math.round(g.v/tot*100)):0,over=!!(P[g.k]&&g.v>P[g.k]);
-    if(g.v&&tot>0){const[sx,sy]=pt(g.mid,R+W/2+1),[mx,my]=pt(g.mid,R+W/2+9),dx=mx-x,dy=my-y,L=Math.hypot(dx,dy)||1,ex=x+dx/L*20,ey=y+dy/L*20;
-      lines+=`<g class="ln" data-k="${esc(g.k)}"><path d="M${f1(sx)} ${f1(sy)}L${f1(mx)} ${f1(my)}L${f1(ex)} ${f1(ey)}" fill="none" stroke="${c.c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".82"/><circle cx="${f1(sx)}" cy="${f1(sy)}" r="2.2" fill="${c.c}"/></g>`}
-    const lx=Math.cos(rad)*RL+Math.cos(rad)*6,ly=Math.sin(rad)*RL+4,tap=g.k!=='__tr';
-    ics+=`<g class="hi${g.v?'':' zero'}"${tap?` role="button" tabindex="0" data-c="${esc(g.k)}"`:''} aria-label="${esc(c.n)}${g.v?`, ${pct}%, ${esc(fmt(g.v,mon))}`:''}${tap?'. Anotar':''}" transform="translate(${f1(x)} ${f1(y)})"><title>${esc(c.n)}${g.v?' · '+esc(fmt(g.v,mon)):''}</title><circle r="18" fill="${c.c}" class="bg"/><use href="#i-${IC[c.i]?c.i:'dots'}" x="-10.5" y="-10.5" width="21" height="21" class="hic"/>${over?'<circle cx="13" cy="-13" r="5.5" class="ovr"/>':''}</g>`
-      +(g.v?`<text class="hp${over?' ov':''}" data-k="${esc(g.k)}" x="${f1(lx)}" y="${f1(ly)}" text-anchor="middle">${pct}%</text>`:'')});
-  const fI=fmt(ti,mon),fO=fmt(to,mon),fs=Math.min(18.5,100/((Math.max(fI.length,fO.length)+1)*.6)),y2=(-7+fs*1.18).toFixed(1);HD={by,to,mon,P};
-  h+=lines+`<g class="ctr" role="button" tabindex="0" id="ctr" aria-label="Ingresos ${esc(fI)}, gastos ${esc(fO)}, balance ${esc(fmt(b,mon))}. Ver movimientos"><circle r="${R-W/2-2}" class="hole"/><g id="cdef"><text y="-7" text-anchor="middle" class="cv in" font-size="${fs.toFixed(1)}">+${esc(fI)}</text><text y="${y2}" text-anchor="middle" class="cv out" font-size="${fs.toFixed(1)}">−${esc(fO)}</text><text y="34" text-anchor="middle" class="cm vl">Ver lista ›</text></g><g id="cdet" style="display:none"></g></g>`+ics;
+  if(tot>0)for(const g of dsegs)h+=arc(g.a0,g.a1,g.c.c,g.k);
+  const fI=fmt(ti,mon),fO=fmt(to,mon),fs=Math.min(25,124/((fO.length+1)*.58));
+  HD={by,to,mon,P,dsegs,segs};
+  h+=`<g class="ctr" role="button" tabindex="0" id="ctr" aria-label="Gastos ${esc(fO)}, ingresos ${esc(fI)}, balance ${esc(fmt(b,mon))}. Ver movimientos"><circle r="${R-W/2-3}" class="hole"/><g id="cdef"><text y="-26" text-anchor="middle" class="cl">Gastos ${per==='año'?'del año':'del mes'}</text><text y="3" text-anchor="middle" class="cv out" font-size="${fs.toFixed(1)}">${to?'−':''}${esc(fO)}</text><text y="24" text-anchor="middle" class="ci">+${esc(short(ti,mon))} ing.</text><text y="42" text-anchor="middle" class="cm vl">Ver lista ›</text></g><g id="cdet" style="display:none"></g></g>`;
   $('#ring').innerHTML=h;
   const sav=ti>0&&b>0?Math.round(b/ti*100):0;
   $('#hbal').innerHTML=`<span class="blab"><span class="lblt">Balance ${per==='año'?'del año':'del mes'}</span>${sav?`<span class="sav">Ahorro ${sav}%</span>`:''}</span><b class="${b<0?'out':b>0?'in':''}">${b<0?'−':b>0?'+':''}${esc(fmt(Math.abs(b),mon))}</b>`;
-  /* pista o presupuesto debajo de la dona */
+  /* pista o presupuesto debajo del balance */
   const T=presuTot(),hint=$('#hhint');
   const otherHtml=other?`<button class="lnkrow" id="hOth">${icon('wallet')}<span>Hay <b>${other}</b> movimiento${other>1?'s':''} en ${mon==='USD'?'pesos':'dólares'} en este período</span>${icon('chevr')}</button>`:'';
   if(per==='año'&&all().length){const y=month.slice(0,4),py=String(y-1),cur=y===today().slice(0,4),lim=cur?today().slice(5):'12-31';let a=0,bp=0;
     for(const[,m]of all()){if(m.tipo!=='gasto'||m.moneda!==mon||(ui.acct&&m.cuenta!==ui.acct))continue;if(m.fecha.startsWith(y))a+=m.monto;else if(m.fecha.startsWith(py)&&m.fecha.slice(5)<=lim)bp+=m.monto}
     const d=bp?Math.round((a-bp)/bp*100):null;
     hint.innerHTML=`<button class="lnkrow" id="hYr">${icon('chart')}<span>${d==null?`Todavía no hay datos de ${py} para comparar`:d===0?`Igual que en ${py}${cur?' a esta altura':''}`:`Gastaste <b class="${d>0?'up':'dn'}">${Math.abs(d)}% ${d>0?'más':'menos'}</b> que en ${py}${cur?' a esta altura':''}`}</span>${icon('chevr')}</button>`+otherHtml;
-    $('#hYr').onclick=()=>show('v-rep');if($('#hOth'))$('#hOth').onclick=()=>$('#acctb').click();fitHome();return}
-  if(!all().length)hint.innerHTML=`<div class="tip"><b>Empezá acá:</b> tocá un ícono para anotar en esa categoría. <button class="lnk" id="hImp">¿Venís de Monefy? Importá todo</button></div>`;
+    $('#hYr').onclick=()=>show('v-rep');if($('#hOth'))$('#hOth').onclick=()=>$('#acctb').click()}
+  else if(!all().length)hint.innerHTML=`<div class="tip"><b>Empezá acá:</b> tocá una categoría abajo para anotar. <button class="lnk" id="hImp">¿Venís de Monefy? Importá todo</button></div>`;
   else if(T>0&&mon===cfg.moneda){const S=sums(month,cfg.moneda),sp=Object.entries(presu()).reduce((s,[k])=>s+(S.by[k]||0),0),pv=Math.round(sp/T*100),p=Math.min(100,pv),left=T-sp,dl=daysLeft(month),cls=sp>T?'bad':p>=85?'warn':'ok';
     hint.innerHTML=`<button class="bud ${cls}" id="hBud"><span class="bt"><b>${left>=0?`Te quedan ${esc(fmt(left,mon))}`:`Te pasaste ${esc(fmt(-left,mon))}`}</b><span>${sp>T?Math.max(101,pv):pv}% de tus topes${left>0&&dl?` · ${esc(fmt(left/dl,mon))} por día`:''}</span></span><span class="pbar"><i style="width:${p}%"></i></span></button>`+otherHtml}
-  else if(!n)hint.innerHTML=`<div class="tip">Tocá un ícono para anotar un gasto en esa categoría.</div>`+otherHtml;
   else hint.innerHTML=otherHtml;
   if($('#hImp'))$('#hImp').onclick=openImport;if($('#hBud'))$('#hBud').onclick=()=>show('v-budget');if($('#hOth'))$('#hOth').onclick=()=>$('#acctb').click();
-  fitHome()};
-/* en el celular la pantalla inicial entra entera, sin scroll */
-const fitHome=()=>{const el=$('#ring');if(!el)return;if(innerWidth>=900){el.style.height='';return}
-  if(view!=='v-home')return;const curH=el.getBoundingClientRect().height||220,nb=$('#nav').getBoundingClientRect().height,extra=$('#v-home').getBoundingClientRect().bottom-(innerHeight-nb-12);
-  el.style.height=Math.max(210,Math.min(440,Math.round(curH-extra)))+'px'};
-addEventListener('resize',()=>requestAnimationFrame(fitHome));
-let HD={by:{},to:0,mon:'UYU',P:{}},lpT=null,lpOn=false;
-const showCat=k=>{const c=catOf('gasto',k),v=HD.by[k]||0,p=HD.to&&v?Math.max(1,Math.round(v/HD.to*100)):0,t=fmt(v,HD.mon),fs=Math.min(20,100/((t.length+1)*.6)).toFixed(1),d=$('#cdet'),bud=HD.P?.[k];if(!d)return;
-  const sub=bud?(v>bud?`Tope ${fmt(bud,HD.mon)} superado`:`${Math.round(v/bud*100)}% de ${fmt(bud,HD.mon)}`):(v?`${p}% de los gastos`:`Sin gastos este ${per==='año'?'año':'mes'}`);
-  $('#cdef').style.display='none';d.innerHTML=`<text y="-16" text-anchor="middle" class="cl">${esc(c.n)}</text><text y="8" text-anchor="middle" class="cv out" font-size="${fs}">−${esc(t)}</text><text y="26" text-anchor="middle" class="cc">${esc(sub)}</text><text y="40" text-anchor="middle" class="cm" style="fill:${c.c}">Tocá para anotar</text>`;d.style.display='';
-  $$('#ring .hi[data-c],#ring .sg[data-k],#ring .ln[data-k],#ring .hp[data-k]').forEach(x=>x.classList.toggle('dim',(x.dataset.c??x.dataset.k)!==k))};
-const hideCat=()=>{const d=$('#cdet');if(!d)return;d.style.display='none';$('#cdef').style.display='';$$('#ring .dim').forEach(x=>x.classList.remove('dim'))};
-$('#ring').addEventListener('pointerdown',e=>{const g=e.target.closest('.hi[data-c]');lpOn=false;if(!g)return;lpT=Date.now();showCat(g.dataset.c)});
-const lpEnd=e=>{if(!lpT)return;const held=Date.now()-lpT;lpT=null;if(e.type==='pointercancel'||held>350)lpOn=true;if(e.pointerType!=='mouse')hideCat()};
-['pointerup','pointercancel'].forEach(ev=>$('#ring').addEventListener(ev,lpEnd));
-$('#ring').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const g=e.target.closest('.hi[data-c]');if(g)showCat(g.dataset.c)});
-$('#ring').addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&e.target.closest('.hi[data-c]')&&!e.relatedTarget?.closest?.('.hi[data-c]'))hideCat()});
-$('#ring').addEventListener('contextmenu',e=>{if(e.target.closest('.hi'))e.preventDefault()});
-const hTap=e=>{if(lpOn){lpOn=false;return}const g=e.target.closest('[data-c],#ctr');if(!g)return;if(g.id==='ctr')openList();else openAdd('gasto',{categoria:g.dataset.c})};
+  /* lista limpia de categorías con porcentaje */
+  const extra=cats.filter(c=>!by[c.id]);
+  if(segs.length){
+    const rows=segs.map(g=>{const c=g.c,pct=Math.max(1,Math.round(g.v/tot*100)),over=!!(P[g.k]&&g.v>P[g.k]),dk=dsegs.some(x=>x.k===g.k)?g.k:'__oth';
+      return`<button class="hrow" data-c="${esc(g.k)}" data-dk="${esc(dk)}"><span class="dot sm" style="background:${c.c}">${icon(c.i)}${over?'<i class="ovr-dot" aria-label="Tope superado"></i>':''}</span><span class="hx"><span class="ht"><span class="hn">${esc(c.n)}${over?'<small>· tope superado</small>':''}</span><span class="ha">−${esc(fmt(g.v,mon))}</span></span><span class="hb"><span class="pbar"><i style="width:${pct}%;background:${c.c}"></i></span><span class="hpct${over?' ov':''}">${pct}%</span></span></span></button>`}).join('');
+    const moreGrid=showAllCats&&extra.length?`<div class="hmore-grid"><div class="cats pick">${extra.map(c=>`<button class="cat" data-c="${esc(c.id)}"><span class="dot" style="background:${c.c}">${icon(c.i)}</span><span class="n">${esc(c.n)}</span></button>`).join('')}</div></div>`:'';
+    $('#hcats').innerHTML=`<div class="ch"><h3>En qué gastaste</h3>${extra.length?`<button class="hmore-btn" id="hmore">${showAllCats?'Ocultar otras':`+ ${extra.length} categorías`}</button>`:''}</div><div class="hlist">${rows}</div>${moreGrid}`;
+    if($('#hmore'))$('#hmore').onclick=()=>{showAllCats=!showAllCats;renderHome()};
+  }else{
+    $('#hcats').innerHTML=`<div class="ch"><h3>Anotar en una categoría</h3></div><div class="cats pick">${cats.map(c=>`<button class="cat" data-c="${esc(c.id)}"><span class="dot" style="background:${c.c}">${icon(c.i)}</span><span class="n">${esc(c.n)}</span></button>`).join('')}</div>`;
+  }};
+const fitHome=()=>{};
+let HD={by:{},to:0,mon:'UYU',P:{},dsegs:[],segs:[]};
+const showCat=(k,dk)=>{const isOth=k==='__oth',seg=isOth?HD.dsegs.find(x=>x.k==='__oth'):null;
+  const c=isOth?seg?.c:k==='__tr'?{n:'Transferencias',c:'#94a3a0'}:catOf('gasto',k);if(!c)return;
+  const v=isOth?(seg?.v||0):(HD.by[k]||0),p=HD.to&&v?Math.max(1,Math.round(v/HD.to*100)):0,t=fmt(v,HD.mon),fs=Math.min(24,124/((t.length+1)*.58)).toFixed(1),d=$('#cdet'),bud=!isOth&&HD.P?.[k];if(!d)return;
+  const sub=bud?(v>bud?`Tope ${fmt(bud,HD.mon)} superado`:`${Math.round(v/bud*100)}% de ${fmt(bud,HD.mon)}`):`${p}% de los gastos`;
+  $('#cdef').style.display='none';d.innerHTML=`<text y="-24" text-anchor="middle" class="cl">${esc(c.n)}</text><text y="3" text-anchor="middle" class="cv out" font-size="${fs}">−${esc(t)}</text><text y="23" text-anchor="middle" class="cc">${esc(sub)}</text>${isOth||k==='__tr'?'':`<text y="40" text-anchor="middle" class="cm" style="fill:${c.c}">Tocá para anotar</text>`}`;d.style.display='';
+  const targetDk=dk||k;
+  $$('#ring .sg[data-k]').forEach(x=>x.classList.toggle('dim',x.dataset.k!==targetDk));
+  $$('#hcats .hrow[data-c]').forEach(x=>{const match=isOth?x.dataset.dk==='__oth':x.dataset.c===k;x.classList.toggle('dim',!match);x.classList.toggle('on',match)})};
+const hideCat=()=>{const d=$('#cdet');if(!d)return;d.style.display='none';$('#cdef').style.display='';$$('#ring .dim,#hcats .dim,#hcats .on').forEach(x=>x.classList.remove('dim','on'))};
+$('#ring').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const g=e.target.closest('.sg[data-k]');if(g)showCat(g.dataset.k,g.dataset.k)});
+$('#ring').addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&e.target.closest('.sg[data-k]')&&!e.relatedTarget?.closest?.('.sg[data-k]'))hideCat()});
+const hTap=e=>{const sg=e.target.closest('.sg[data-k]');if(sg){const k=sg.dataset.k;if(k==='__oth'||k==='__tr'){showCat(k,k);return}showCat(k,k);return}
+  if(e.target.closest('#ctr')){if($('#cdet')?.style.display!=='none'){hideCat();return}openList()}};
 $('#ring').onclick=hTap;$('#ring').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hTap(e)}};
+$('#hcats').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const r=e.target.closest('.hrow[data-c]');if(r)showCat(r.dataset.c,r.dataset.dk)});
+$('#hcats').addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&e.target.closest('.hrow[data-c]')&&!e.relatedTarget?.closest?.('.hrow[data-c]'))hideCat()});
+$('#hcats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;if(k==='__tr')openList();else openAdd('gasto',{categoria:k})});
 
 /* movimientos */
 const renderList=()=>{const mon=curMon(),q=$('#q').value.trim().toLowerCase(),fk=ui.f||'todo';
@@ -321,7 +324,7 @@ $('#perseg').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||b.dataset.p
   const m=$('main');if(!RM.matches&&m.animate)m.animate([{transform:'scale(.97)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})};
 /* deslizar: el contenido sigue al dedo y se va hacia el costado */
 let sx=null,sy=null,drag=false;const M=$('main');
-M.addEventListener('touchstart',e=>{if(vOn||e.target.closest('.chart .hi,input,.bars,.sugs'))return sx=null;sx=e.touches[0].clientX;sy=e.touches[0].clientY;drag=false},{passive:true});
+M.addEventListener('touchstart',e=>{if(vOn||e.target.closest('.chart .sg,input,.bars,.sugs'))return sx=null;sx=e.touches[0].clientX;sy=e.touches[0].clientY;drag=false},{passive:true});
 M.addEventListener('touchmove',e=>{if(sx==null||vOn)return;const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;
   if(!drag){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){sx=null;return}if(Math.abs(dx)>12)drag=true}
   if(drag&&!RM.matches){M.style.transform=`translateX(${dx*.55}px)`;M.style.opacity=String(Math.max(.35,1-Math.abs(dx)/700))}},{passive:true});
@@ -338,7 +341,7 @@ const openList=()=>{backTo=view==='v-list'?backTo:view;M.style.transform='';M.st
 const closeList=()=>{M.style.transform='';M.style.opacity='';show(backTo||'v-home');
   if(!RM.matches&&M.animate)M.animate([{transform:'translateY(-36px)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})};
 document.addEventListener('touchstart',e=>{vy=null;vOn=false;if(drag||innerWidth>=900||e.touches.length!==1||dlg.open||$('#tour')||e.target.closest('input,select,textarea,.nav,.sugs'))return;
-  vDir=view!=='v-list'?(view==='v-home'||atBottom()?'up':null):(scrollY<=0?'down':null);if(!vDir)return;vy=e.touches[0].clientY;vx=e.touches[0].clientX},{passive:true});
+  vDir=view!=='v-list'?(atBottom()?'up':null):(scrollY<=0?'down':null);if(!vDir)return;vy=e.touches[0].clientY;vx=e.touches[0].clientX},{passive:true});
 document.addEventListener('touchmove',e=>{if(vy==null||drag)return;const dy=e.touches[0].clientY-vy,dx=e.touches[0].clientX-vx;
   if(!vOn){if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)){vy=null;return}if(vDir==='up'?dy<-14:dy>14)vOn=true;else{if(vDir==='down'&&dy<-6)vy=null;return}}
   if(RM.matches)return;const p=vDir==='up'?Math.min(0,dy):Math.max(0,dy);M.style.transform=`translateY(${(p*.4).toFixed(1)}px)`;M.style.opacity=String(Math.max(.45,1-Math.abs(p)/650))},{passive:true});
@@ -420,7 +423,7 @@ $('#acctb').onclick=()=>{const rows=[{id:'',n:'Todas las cuentas',i:'wallet'},..
   $('#sheet .menu').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;ui.acct=b.dataset.a||null;saveUi();closeDlg();render()};$('#toacc').onclick=openAccounts};
 
 /* guía de primeros pasos */
-const TOUR=[['#ring','Anotá en 2 toques','Tocá el ícono de una categoría, escribí el monto y listo. Si lo mantenés apretado, ves cuánto gastaste en esa categoría.'],['#nav .acts','Gasto o ingreso','También podés usar <b class="out">−</b> para un gasto y <b class="in">+</b> para un ingreso.'],['.mbar','Cambiá de mes','Usá las flechas o deslizá la pantalla hacia los costados.'],['#nav [data-v=v-budget]','Ponete topes','En Presupuesto elegís cuánto gastar por categoría y ves cuánto te queda.'],['#menub','Todo lo demás','Categorías, cuentas, familia e <b>Importar de Monefy</b> están en el menú.']];
+const TOUR=[['#hcats','Resumen y anotación rápida','Arriba ves la gráfica de gastos del mes y acá cada categoría con su porcentaje. Tocá cualquiera para anotar en 2 toques.'],['#nav .acts','Gasto o ingreso','También podés usar <b class="out">−</b> para un gasto y <b class="in">+</b> para un ingreso.'],['.mbar','Cambiá de mes','Usá las flechas o deslizá la pantalla hacia los costados.'],['#nav [data-v=v-budget]','Ponete topes','En Presupuesto elegís cuánto gastar por categoría y ves cuánto te queda.'],['#menub','Todo lo demás','Categorías, cuentas, familia e <b>Importar de Monefy</b> están en el menú.']];
 let tourOn=false;const maybeTour=()=>{if(!authSettled||tourOn||lsGet('gf.tour',0)||document.body.classList.contains('gated')||dlg.open)return;tourOn=true;tourT=setTimeout(()=>tour(0),700)};
 const tour=i=>{$('#tour')?.remove();if(document.body.classList.contains('gated')||dlg.open){tourOn=false;return}if(i>=TOUR.length){lsSet('gf.tour',1);tourOn=false;return}const[sel,t,d]=TOUR[i],el=$(sel);if(!el||!el.getClientRects().length)return tour(i+1);
   if(view!=='v-home'&&i===0)show('v-home');const r=el.getBoundingClientRect(),pad=6,below=r.top+r.height/2<innerHeight/2;
