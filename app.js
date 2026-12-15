@@ -401,7 +401,7 @@ const paintAdd=()=>{const t=F.tipo,acc=accOf(F.cuenta),sym=acc.mon==='USD'?'US$'
   if($('#chg'))$('#chg').onclick=()=>{F.pick=true;paintAdd();sheetSwap(-1)};
   if($('#fnota'))$('#fnota').oninput=e=>{F.nota=e.target.value};
   if($('#sugs'))$('#sugs').onclick=e=>{const b=e.target.closest('.chip');if(b){F.nota=b.textContent;paintAdd()}};
-  if($('#fdel'))$('#fdel').onclick=()=>{const id=F.id,m=movs[id];closeDlg();delMov(id);toast('Borrado',()=>putMov(id,m))}};
+  if($('#fdel'))$('#fdel').onclick=()=>{const id=F.id,m=movs[id];closeDlg();delMov(id);toast('Borrado',()=>putMov(id,m))};fitAv()};
 const kpKey=k=>{let s=F.ex;if(k==='⌫')s=s.slice(0,-1);else if(k==='+'||k==='−'){const o=k==='+'?'+':'-';if(!s)return;s=/[+\-]$/.test(s)?s.slice(0,-1)+o:s+o}
   else if(k===','){const last=s.split(/[+\-]/).pop();if(last.includes(','))return shake();s+=last?',':'0,'}
   else{const last=s.split(/[+\-]/).pop();if(/,\d\d$/.test(last)||last.replace(',','').length>=9)return shake();s=(s==='0'?'':s)+k}
@@ -689,7 +689,8 @@ let fxT;const fxIn=()=>{if(!MO())return;const v=$('.view.act');if(!v)return;
   v.classList.remove('fx');void v.offsetWidth;v.classList.add('fx');clearTimeout(fxT);fxT=setTimeout(()=>v.classList.remove('fx'),1300);if(v.id==='v-home')ringDraw()};
 let booted=false;const afterRender=()=>{if(!booted&&authSettled&&!document.body.classList.contains('gated')){booted=true;requestAnimationFrame(fxIn)}};
 const shake=(el=$('.amtbox'))=>{navigator.vibrate?.(30);if(el&&MO())el.animate([{transform:'none'},{transform:'translateX(-7px)'},{transform:'translateX(6px)'},{transform:'translateX(-4px)'},{transform:'translateX(2px)'},{transform:'none'}],{duration:340,easing:'ease-out'})};
-const bump=()=>{const a=$('#av');if(a&&MO())a.animate([{transform:'scale(1.08)'},{transform:'none'}],{duration:170,easing:'ease-out'})};
+const fitAv=()=>{const a=$('#av');if(!a)return;a.style.fontSize='';const box=a.parentElement,max=box.clientWidth-(a.previousElementSibling?.offsetWidth||0)-24;if(a.offsetWidth>max)a.style.fontSize=Math.max(20,parseFloat(getComputedStyle(a).fontSize)*max/a.offsetWidth).toFixed(1)+'px'};
+const bump=()=>{fitAv();const a=$('#av');if(a&&MO())a.animate([{transform:'scale(1.08)'},{transform:'none'}],{duration:170,easing:'ease-out'})};
 const afterSave=(id,m)=>{navigator.vibrate?.(14);if(!MO())return;requestAnimationFrame(()=>{
   $$(`.it[data-id="${CSS.escape(id)}"]`).forEach(e=>{e.classList.add('flash');if(view==='v-list')e.scrollIntoView({block:'nearest',behavior:'smooth'})});
   if(m.categoria&&m.tipo==='gasto'){$$(`.hrow[data-c="${CSS.escape(m.categoria)}"]`).forEach(e=>e.classList.add('flash'));
