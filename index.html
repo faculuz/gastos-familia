@@ -662,6 +662,11 @@ body.gated .top,body.gated .mbar,body.gated main,body.gated .nav{visibility:hidd
 .grp:not(.day).open .items{animation:rise .24s var(--ease)}
 .gbox{animation:pop .45s var(--ease) both}
 }
+.fxrow{display:flex;gap:6px;align-items:stretch}.fxrow .lnkrow{flex:1;min-width:0;padding:8px 12px}.fxrow .lnkrow>span:nth-child(2){min-width:0;line-height:1.3}
+.fxrow .fxgo{flex:none;font-weight:800;color:var(--in)}.fxrow .dot.sm{flex:none}
+.fxskip{flex:none;width:44px;border-radius:16px;border:0;background:var(--sf2);color:var(--mut);display:grid;place-items:center}.fxskip svg{width:18px;height:18px}
+.lrow.off{opacity:.55}
+.mchip.on{background:var(--brand);color:#eafff4;border-color:transparent}.mchip.on svg{color:#a8e8c9}
 </style>
 </head>
 <body>
@@ -682,7 +687,7 @@ body.gated .top,body.gated .mbar,body.gated main,body.gated .nav{visibility:hidd
       <p>Creá el grupo de tu casa, o unite con el código que te pasó alguien de la familia.</p>
       <form id="createf"><input class="fld" id="fname" placeholder="Nombre (ej. Familia Pérez)" aria-label="Nombre de la familia" maxlength="40"><button class="btn">Crear familia</button></form>
       <div class="or">o</div>
-      <form id="joinf" class="inline"><input class="fld" id="fcode" placeholder="Código" aria-label="Código de invitación" maxlength="6" autocapitalize="characters"><button class="btn2">Unirme</button></form>
+      <form id="joinf" class="inline"><input class="fld" id="fcode" placeholder="Código" aria-label="Código de invitación" maxlength="14" autocapitalize="characters"><button class="btn2">Unirme</button></form>
       <button class="link" id="logout1" type="button">Salir</button>
     </div>
   </div>
