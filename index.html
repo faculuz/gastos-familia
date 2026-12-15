@@ -631,6 +631,36 @@ body.gated .top,body.gated .mbar,body.gated main,body.gated .nav{visibility:hidd
  .chart.anim .sg,dialog[open]{animation:none}
  .toast,.chev,.tour .hole,.chart .hi circle.bg,button,.pbar i,.bring .val{transition:none}
 }
+/* animaciones (solo si el sistema no pide reducir movimiento) */
+#av{display:inline-block}
+@media(prefers-reduced-motion:no-preference){
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes growX{from{transform:scaleX(0)}}
+@keyframes growY{from{transform:scaleY(0)}}
+@keyframes ringIn{from{stroke-dasharray:0 300}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes flash{0%,25%{background:color-mix(in srgb,var(--mint) 28%,transparent)}100%{background:transparent}}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--out) 60%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes float{50%{transform:translateY(-6px)}}
+.fx .hrow,.fx .brow,.fx .crow,.fx .rep-grid>.card,.fx #groups>.grp:nth-child(-n+8),.fx #bmore .cat,.fx #hcats .cat{animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0)*38ms)}
+.fx .pbar i{animation:growX .75s var(--ease) both;animation-delay:.12s;transform-origin:left}
+.fx .bars .bi,.fx .bars .bg{animation:growY .6s var(--ease) both;transform-box:fill-box;transform-origin:50% 100%}
+.fx .bars .mb:nth-child(n+8) rect{animation-delay:.05s}.fx .bars .mb:nth-child(n+11) rect{animation-delay:.1s}.fx .bars .mb:nth-child(n+14) rect{animation-delay:.15s}
+.fx .bring .val{animation:ringIn .9s var(--ease) both}
+.fx #bhero>*{animation:rise .4s var(--ease) both}
+.fx #hbal,.fx #hhint{animation:rise .45s var(--ease) both;animation-delay:.18s}
+.flash{animation:flash 1.6s ease-out}
+.hrow .ovr-dot{animation:ping 1.8s ease-out infinite}
+.sync:not(.on) i{animation:blink 1.4s ease-in-out infinite}
+@keyframes bubIn{from{opacity:0;transform:translateX(-50%) translateY(8px) scale(.96)}}
+.tour .bub{animation:bubIn .32s var(--ease) both}
+.empty .big{animation:float 3.2s ease-in-out infinite}
+#cdet,#cdef{animation:fadeIn .16s ease-out}
+.grp:not(.day).open .items{animation:rise .24s var(--ease)}
+.gbox{animation:pop .45s var(--ease) both}
+}
 </style>
 </head>
 <body>
