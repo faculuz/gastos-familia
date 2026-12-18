@@ -391,17 +391,17 @@ const paintAdd=()=>{const t=F.tipo,acc=accOf(F.cuenta),sym=acc.mon==='USD'?'US$'
    <div class="amtbox ${cls}"><span class="cur">${sym}</span><span class="amv" id="av">${esc(fmtTyped(F.ex))}</span>${/[+\-]/.test(F.ex.slice(1))?`<small class="ex">${esc(F.ex.replace(/\+/g,' + ').replace(/(.)-/g,'$1 − '))}</small>`:''}</div>
    <div class="metas"><label class="mchip">${icon('cal')}<span>${esc(dlab2)}</span><input type="date" id="fdate" value="${esc(F.fecha)}" aria-label="Fecha"></label>${t!=='transferencia'&&cfg.cuentas.length>1?sel('facc',[...accItems,{id:'__edit',n:'Editar cuentas…'}],F.cuenta,acc.n,acc.i,'Cuenta'):''}${t!=='transferencia'&&!F.id&&!F.fx?`<button type="button" class="mchip${F.rep?' on':''}" id="frep" aria-pressed="${F.rep}">${icon('repeat')}<span>${F.rep?'Cada mes':'Repetir'}</span></button>`:''}${t!=='transferencia'&&cfg.miembros.length>1?sel('fwho',[{id:'',n:'¿Quién?'},...cfg.miembros.map(n=>({id:n,n}))],F.quien||'',F.quien||'¿Quién?','users','Persona'):''}</div>
    <div class="mid">${mid}</div>
-   <div class="kp" id="kp">${['7','8','9','⌫','4','5','6','+','1','2','3','−',',','0'].map(k=>`<button type="button" data-k="${k}" class="${/[⌫+−]/.test(k)?'op':''}"${k==='⌫'?' aria-label="Borrar número"':''}>${k}</button>`).join('')}<button type="button" class="ok ${cls}" id="fok">${icon('check')}<span>${F.id?'Guardar':'Listo'}</span></button></div>`;
+   <div class="kp" id="kp">${['1','2','3','⌫','4','5','6','+','7','8','9','−',',','0'].map(k=>`<button type="button" data-k="${k}" class="${/[⌫+−]/.test(k)?'op':''}"${k==='⌫'?' aria-label="Borrar número"':''}>${k}</button>`).join('')}<button type="button" class="ok ${cls}" id="fok">${icon('check')}<span>${F.id?'Guardar':'Listo'}</span></button></div>`;
   $('#sclose').onclick=closeDlg;
   $('#tseg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.dataset.t===F.tipo)return;F.tipo=b.dataset.t;if(F.tipo!=='transferencia'&&!cfg[F.tipo].some(x=>x.id===F.categoria)){F.categoria=null;F.pick=true}paintAdd()};
-  $('#kp').onclick=e=>{const b=e.target.closest('[data-k]');if(b)kpKey(b.dataset.k)};$('#fok').onclick=saveAdd;
+  $('#kp').onpointerdown=()=>{const a=document.activeElement;if(a&&a.matches('input,textarea'))a.blur()};$('#kp').onclick=e=>{const b=e.target.closest('[data-k]');if(b)kpKey(b.dataset.k)};$('#fok').onclick=saveAdd;
   $('#fdate').onchange=e=>{F.fecha=e.target.value||today();paintAdd()};
   if($('#facc'))$('#facc').onchange=e=>{if(e.target.value==='__edit'){dlg.classList.remove('kpad');return openAccounts()}F.cuenta=e.target.value;paintAdd()};if($('#cated'))$('#cated').onclick=()=>{dlg.classList.remove('kpad');openCats(F.tipo)};if($('#fwho'))$('#fwho').onchange=e=>{F.quien=e.target.value||null;paintAdd()};
   if($('#fa'))$('#fa').onchange=e=>{F.cuenta=e.target.value;if(F.cuenta_destino===F.cuenta)F.cuenta_destino=cfg.cuentas.find(a=>a.id!==F.cuenta)?.id;paintAdd()};
   if($('#fb'))$('#fb').onchange=e=>{F.cuenta_destino=e.target.value;paintAdd()};if($('#fmd'))$('#fmd').oninput=e=>{F.md=e.target.value};
   if($('#pcats'))$('#pcats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){F.categoria=b.dataset.c;F.pick=false;paintAdd();sheetSwap(1)}};
   if($('#chg'))$('#chg').onclick=()=>{F.pick=true;paintAdd();sheetSwap(-1)};
-  if($('#fnota'))$('#fnota').oninput=e=>{F.nota=e.target.value};if($('#frep'))$('#frep').onclick=()=>{F.rep=!F.rep;paintAdd();if(F.rep)toast(`Se va a anotar solo el día ${+F.fecha.slice(8)} de cada mes`)};
+  if($('#fnota')){$('#fnota').oninput=e=>{F.nota=e.target.value};$('#fnota').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}}}if($('#frep'))$('#frep').onclick=()=>{F.rep=!F.rep;paintAdd();if(F.rep)toast(`Se va a anotar solo el día ${+F.fecha.slice(8)} de cada mes`)};
   if($('#sugs'))$('#sugs').onclick=e=>{const b=e.target.closest('.chip');if(b){F.nota=b.textContent;paintAdd()}};
   if($('#fdel'))$('#fdel').onclick=()=>{const id=F.id,m=movs[id];closeDlg();delMov(id);toast('Borrado',()=>putMov(id,m))};fitAv()};
 const kpKey=k=>{let s=F.ex;if(k==='⌫')s=s.slice(0,-1);else if(k==='+'||k==='−'){const o=k==='+'?'+':'-';if(!s)return;s=/[+\-]$/.test(s)?s.slice(0,-1)+o:s+o}
