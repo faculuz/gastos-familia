@@ -1,6 +1,6 @@
 {
-  "name": "Gastos de la familia",
-  "short_name": "Gastos",
+  "name": "Que Rinda",
+  "short_name": "Que Rinda",
   "description": "Anotá los gastos de la familia en segundos y mirá el resumen del mes.",
   "lang": "es-UY",
   "start_url": "./?origen=app",

@@ -491,7 +491,7 @@ const openFamily=()=>{openSheet('Familia',`${mode==='cloud'&&fam?`<div class="co
    :`<p class="note">Los datos están solo en este equipo.${hasCloud?' <button class="link" id="tocloud">Entrar con email para compartir con la familia</button>':''}</p>`}
   <div class="lbl">¿Quién gasta? (aparece al anotar)</div><div>${cfg.miembros.map((n,i)=>`<div class="lrow"><span class="tx">${esc(n)}</span><button class="btn2" data-d="${i}" aria-label="Quitar ${esc(n)}">Quitar</button></div>`).join('')}</div>
   <form id="mf" class="inline" style="margin-top:10px"><input class="fld" id="mn" maxlength="30" placeholder="Agregar persona" aria-label="Nombre"><button class="btn2">Agregar</button></form>`,openMenu);
-  if($('#cpc'))$('#cpc').onclick=()=>copyTxt(`Unite a "${fam.nombre}" en Gastos de la familia: ${location.origin+location.pathname} · Código: ${fam.codigo.replace(/^(.{5})(.{5})$/,'$1-$2')}`,'Invitación copiada');
+  if($('#cpc'))$('#cpc').onclick=()=>copyTxt(`Unite a "${fam.nombre}" en Que Rinda: ${location.origin+location.pathname} · Código: ${fam.codigo.replace(/^(.{5})(.{5})$/,'$1-$2')}`,'Invitación copiada');
   if($('#lo2'))$('#lo2').onclick=logout;if($('#tocloud'))$('#tocloud').onclick=()=>{lsSet('gf.modo',null);closeDlg();gate('login')};
   $$('#sheet [data-d]').forEach(b=>b.onclick=()=>{if(cfg.miembros.length<=1)return toast('Tiene que quedar al menos una persona');cfg.miembros.splice(+b.dataset.d,1);putCfg();openFamily()});
   $('#mf').onsubmit=e=>{e.preventDefault();const v=$('#mn').value.trim().slice(0,30);if(!v)return;if(cfg.miembros.some(x=>x.toLowerCase()===v.toLowerCase()))return toast('Ya está');
@@ -540,10 +540,30 @@ const openExport=(r=expR??(month||today()).slice(0,7))=>{expR=r;const m=(month||
   $('#xx').onclick=()=>saveBlob(xlsx(r),`movimientos-${tag}.xlsx`);
   $('#xc').onclick=()=>saveBlob(new Blob(['﻿'+csv(r,';')],{type:'text/csv'}),`movimientos-${tag}.csv`);
   $('#xp').onclick=()=>copyTxt(csv(r,'\t'),'Copiado. Pegalo en una planilla.')};
+/* borrar la cuenta: si no queda nadie más en la familia, se van también sus datos */
+const openDelete=async()=>{if(!navigator.onLine)return toast('Necesitás conexión para borrar la cuenta');
+  const{count,error}=await sb.from('familia_usuarios').select('user_id',{count:'exact',head:true}).eq('familia_id',fam.id);
+  if(error||count==null)return toast('No se pudo consultar tu familia. Probá de nuevo.');
+  const sola=count<=1;
+  openSheet('Borrar mi cuenta',`<p>${sola?`Sos la única persona en <b>${esc(fam.nombre||'tu familia')}</b>. Se borran tu cuenta, la familia y <b>todos los movimientos</b>.`:`Se borra tu cuenta. <b>${esc(fam.nombre||'Tu familia')}</b> y sus movimientos quedan para los demás, incluidos los que anotaste vos.`}</p>
+  <p class="note">No se puede deshacer. También se borra la copia guardada en este equipo.</p>
+  <button type="button" class="btn2" id="dx">Exportar movimientos antes</button>
+  <form id="df"><label class="lbl" for="dw" style="display:block">Escribí BORRAR para confirmar</label><input class="fld" id="dw" autocomplete="off" autocapitalize="characters"><button class="btn2 danger" id="dgo" style="width:100%;margin-top:10px" disabled>Borrar mi cuenta</button></form>`,openSettings);
+  $('#dx').onclick=()=>openExport('');
+  $('#dw').oninput=e=>$('#dgo').disabled=e.target.value.trim().toUpperCase()!=='BORRAR';
+  $('#df').onsubmit=async e=>{e.preventDefault();const b=$('#dgo');if(b.disabled)return;b.disabled=true;b.textContent='Borrando…';
+    const{error}=await sb.rpc('eliminar_cuenta').then(r=>r,x=>({error:x}));
+    if(error){b.disabled=false;b.textContent='Borrar mi cuenta';return toast('No se pudo borrar la cuenta. Probá de nuevo.')}
+    outbox=[];if(chan)sb.removeChannel(chan);chan=null;await sb.auth.signOut({scope:'local'}).catch(()=>{});
+    mode='local';fam=null;movs={};
+    try{Object.keys(localStorage).filter(k=>k.startsWith('gf.')&&k!=='gf.ui').forEach(k=>localStorage.removeItem(k))}catch(e){}
+    closeDlg();gate('login');toast('Tu cuenta quedó borrada')}};
 const openSettings=()=>{openSheet('Ajustes',`<div class="lbl">Tema</div><div class="chips" id="th">${[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([k,n])=>`<button class="chip" data-th="${k}" aria-pressed="${ui.theme===k}">${n}</button>`).join('')}</div>
   <div class="lbl">Moneda del resumen de todas las cuentas</div><div class="chips" id="mo">${[['UYU','Pesos'],['USD','Dólares']].map(([k,n])=>`<button class="chip" data-mo="${k}" aria-pressed="${cfg.moneda===k}">${n}</button>`).join('')}</div>
   <div class="lbl">Instalar</div>${standalone?'<p class="note">Ya estás usando la app instalada.</p>':deferred?'<button class="btn2" id="inst">Instalar la app en este equipo</button>':ios?'<p class="note">En iPhone: tocá Compartir y después “Agregar a inicio”.</p>':'<p class="note">En Android, abrí el menú de Chrome (⋮) y elegí “Instalar app” o “Agregar a pantalla principal”.</p>'}
-  <div class="lbl">Exportar</div><button class="btn2" id="dl">Exportar movimientos (Excel o CSV)…</button>`,openMenu);
+  <div class="lbl">Exportar</div><button class="btn2" id="dl">Exportar movimientos (Excel o CSV)…</button>
+  <div class="lbl">Privacidad</div><p class="note"><a class="link" href="privacidad.html">Cómo se cuidan tus datos</a></p>${mode==='cloud'?'<button class="btn2 danger" id="delacc">Borrar mi cuenta…</button>':''}`,openMenu);
+  if($('#delacc'))$('#delacc').onclick=openDelete;
   $('#th').onclick=e=>{const b=e.target.closest('[data-th]');if(b){ui.theme=b.dataset.th;saveUi();MO()&&document.startViewTransition?document.startViewTransition(applyTheme):applyTheme();openSettings()}};
   $('#mo').onclick=e=>{const b=e.target.closest('[data-mo]');if(b){cfg.moneda=b.dataset.mo;putCfg();openSettings()}};
   if($('#inst'))$('#inst').onclick=async()=>{deferred.prompt();await deferred.userChoice;deferred=null;openSettings()};
