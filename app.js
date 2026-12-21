@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* íconos propios (trazo) */
-const IC={menu:'M4 7h16M4 12h16M4 17h16',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',target:'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12h.01M12 12l7-7M16.5 4.5V7.5h3',chevr:'M9 6l6 6-6 6',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',check:'M5 12.5l4.5 4.5L19 7',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',home:'M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',chart:'M5 20V11M11 20V5M17 20v-8M3 20h18',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',repeat:'M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',upload:'M12 15V4M7 9l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',download:'M12 4v11M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',swap:'M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',plus:'M12 5v14M5 12h14',minus:'M5 12h14',x:'M6 6l12 12M18 6 6 18',chev:'M6 9l6 6 6-6',back:'M15 5l-7 7 7 7',
+const IC={up:'M3 17l6-6 4 4 8-8M15 7h6v6',down:'M3 7l6 6 4-4 8 8M15 17h6v-6',menu:'M4 7h16M4 12h16M4 17h16',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',target:'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12h.01M12 12l7-7M16.5 4.5V7.5h3',chevr:'M9 6l6 6-6 6',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',check:'M5 12.5l4.5 4.5L19 7',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',home:'M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',chart:'M5 20V11M11 20V5M17 20v-8M3 20h18',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',repeat:'M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',upload:'M12 15V4M7 9l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',download:'M12 4v11M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',swap:'M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',plus:'M12 5v14M5 12h14',minus:'M5 12h14',x:'M6 6l12 12M18 6 6 18',chev:'M6 9l6 6 6-6',back:'M15 5l-7 7 7 7',
 cart:'M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L20.5 8H6.2M10 20.5h.01M17 20.5h.01',fork:'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1.5-3 4-3 7v3h3',receipt:'M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21zM9 8h6M9 12h6M9 16h3',bolt:'M13 3 5 14h6l-1 7 8-11h-6z',car:'M3 16v-3l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v3zM5 16v2.5h3V16M16 16v2.5h3V16M7 12.5h.01M17 12.5h.01',health:'M12 20s-8-4.5-8-10.5A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.5C20 15.5 12 20 12 20zM12 10v5M9.5 12.5h5',house:'M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6',gift:'M4 9h16v4H4zM5 13v8h14v-8M12 9v12M12 9C9 9 7.5 7.8 7.5 6.3A1.8 1.8 0 0 1 12 6zm0 0c3 0 4.5-1.2 4.5-2.7A1.8 1.8 0 0 0 12 6z',hand:'M12 12s-4.5-2.7-4.5-5.8A2.4 2.4 0 0 1 12 5a2.4 2.4 0 0 1 4.5 1.2C16.5 9.3 12 12 12 12zM3 15h4l3 1h4a1.5 1.5 0 0 1 0 3H8.5M3 21h11l6.5-3.6a1.5 1.5 0 0 0-1.3-2.7L15 16.5',kid:'M12 3v8h8a8 8 0 0 0-8-8zM4 11h16a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6zM1.5 8H3l1 3M6.5 20.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M14.5 20.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0',book:'M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v14',shirt:'M8 3 3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z',bus:'M5 4h14v13H5zM5 11h14M8 20v-3M16 20v-3M8 14.2h.01M16 14.2h.01',brush:'M10 3h4M12 3v3M9.5 6h5v2.2A3.5 3.5 0 0 1 18 11.6V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7.4a3.5 3.5 0 0 1 3.5-3.4zM9 14.5h6M14 3h2',scissors:'M6 4.5a2.5 2.5 0 1 0 .01 0zM6 14.5a2.5 2.5 0 1 0 .01 0zM8.2 8.2 20 18M8.2 15.8 20 6',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',phone:'M8 3h8v18H8zM11 18h2',paw:'M7 8.5a1.6 2 0 1 0 .01 0zM12 6a1.6 2 0 1 0 .01 0zM17 8.5a1.6 2 0 1 0 .01 0zM12 13c-3 0-5 3-5 5 0 1.5 1.5 2 2.5 2 1 0 1.5-.5 2.5-.5s1.5.5 2.5.5c1 0 2.5-.5 2.5-2 0-2-2-5-5-5z',dots:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',coins:'M9 5.5a6 6 0 1 0 .01 0zM9 8.5v6M15.5 6a6 6 0 0 1 0 11.5',cash:'M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 .01 0zM6 10v4M18 10v4',bank:'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',wallet:'M3 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-3v3M16 13.5h.01',card:'M3 6h18v12H3zM3 10h18M7 15h3',piggy:'M5 11a7 6 0 0 1 13-2h2v4l-2 1v3h-3v-2H9v2H6v-3a6 6 0 0 1-1-3zM15 10h.01',tag:'M3 12V4h8l10 10-8 8zM7.5 8h.01',users:'M9 4.5a3 3 0 1 0 .01 0zM3 20c.7-3.4 3-5.3 6-5.3s5.3 1.9 6 5.3M16 4.7a3 3 0 0 1 0 5.8M18 14.9c1.8.6 2.9 2.2 3.3 5.1',gear:'M12 9a3 3 0 1 0 .01 0zM12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1'};
 $('#defs').innerHTML=Object.entries(IC).map(([k,d])=>`<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${d}"/></symbol>`).join('');
 const icon=(k,cls='i')=>`<svg class="${cls}"><use href="#i-${IC[k]?k:'dots'}"/></svg>`;
@@ -86,7 +86,7 @@ const listen=()=>{if(chan)sb.removeChannel(chan);
 /* entrada */
 let tourT=null;
 const cancelTour=()=>{clearTimeout(tourT);$('#tour')?.remove();tourOn=false};
-const gate=step=>{if(step)cancelTour();$('#gate').hidden=!step;document.body.classList.toggle('gated',!!step);$('#g-login').hidden=step!=='login';$('#g-fam').hidden=step!=='fam'};
+const gate=step=>{if(step){cancelTour();unsplash()}$('#gate').hidden=!step;document.body.classList.toggle('gated',!!step);$('#g-login').hidden=step!=='login';$('#g-fam').hidden=step!=='fam'};
 const checkShortcut=()=>{const p=new URLSearchParams(location.search);if(p.get('v')==='anotar'&&!document.body.classList.contains('gated')){history.replaceState(null,'',location.pathname);setTimeout(()=>openAdd('gasto'),120)}};
 const startLocal=(settled=true)=>{mode='local';fam=null;if(settled)authSettled=true;restore();gate(null);render();statusTxt();if(settled){checkShortcut();runFijos()}};
 const startCloud=f=>{mode='cloud';fam={id:f.id};authSettled=true;restore();applyFam(f);
@@ -158,7 +158,13 @@ const renderHome=()=>{ui.t='gasto';const mon=curMon(),inM=all().filter(([,m])=>m
   const fI=fmt(ti,mon),fO=fmt(to,mon),fs=Math.min(25,124/((fO.length+1)*.58));
   HD={by,to,mon,P,dsegs,segs};
   h+=`<g class="ctr" role="button" tabindex="0" id="ctr" aria-label="Gastos ${esc(fO)}, ingresos ${esc(fI)}, balance ${esc(fmt(b,mon))}. Ver movimientos"><circle r="${R-W/2-3}" class="hole"/><g id="cdef"><text y="-26" text-anchor="middle" class="cl">Gastos ${per==='año'?'del año':'del mes'}</text><text y="3" text-anchor="middle" class="cv out" font-size="${fs.toFixed(1)}">${to?'−':''}${esc(fO)}</text><text y="24" text-anchor="middle" class="ci">+${esc(short(ti,mon))} ing.</text><text y="42" text-anchor="middle" class="cm vl">Ver lista ›</text></g><g id="cdet" style="display:none"></g></g>`;
-  $('#ring').innerHTML=h;countUp($('#ring .cv'),'g:'+mon,to,v=>(v>=.5?'−':'')+fmt(Math.round(v),mon));
+  $('#ring').innerHTML=h;
+  /* frase de comparación con el mes anterior (a la misma altura si es el mes en curso) */
+  let ins='';if(per==='mes'){const isCur=month===today().slice(0,7),dd=isCur?today().slice(8):'31',pm=mshift(month,-1),gs=k=>monthMovs(k,mon,ui.acct).filter(m=>m.tipo==='gasto'&&m.fecha.slice(8)<=dd).reduce((t,m)=>t+m.monto,0),a=gs(month),p=gs(pm);
+    if(p>0&&(a>0||isCur)){const d=Math.round((a-p)/p*100),pn=esc(mname(pm).toLowerCase());
+      ins=`${Math.abs(d)<3?'<b>Casi igual</b>':`<b class="${d>0?'up':'dn'}">${Math.abs(d)}% ${d>0?'más':'menos'}</b>`} que ${isCur?pn+' a la fecha':'en '+pn}`;
+      ins=`<button class="hins ${d>=3?'bad':d<=-3?'good':''}" id="hinsb">${icon(d>=3?'up':'down','i')}<span>${ins}</span></button>`}}
+  $('#hins').innerHTML=ins;if($('#hinsb'))$('#hinsb').onclick=()=>show('v-rep');countUp($('#ring .cv'),'g:'+mon,to,v=>(v>=.5?'−':'')+fmt(Math.round(v),mon));
   const sav=ti>0&&b>0?Math.round(b/ti*100):0;
   $('#hbal').innerHTML=`<span class="blab"><span class="lblt">Balance ${per==='año'?'del año':'del mes'}</span>${sav?`<span class="sav">Ahorro ${sav}%</span>`:''}</span><b class="${b<0?'out':b>0?'in':''}">${b<0?'−':b>0?'+':''}${esc(fmt(Math.abs(b),mon))}</b>`;countUp($('#hbal b'),'b:'+mon,b,v=>{const r=Math.round(v);return(r<0?'−':r>0?'+':'')+fmt(Math.abs(r),mon)});
   /* pista o presupuesto debajo del balance */
@@ -289,7 +295,8 @@ const renderRepYear=()=>{const mon=curMon(),acct=ui.acct,y=month.slice(0,4),py=S
   $('#rbars').onclick=e=>{const g=e.target.closest('[data-m]');if(g){per='mes';month=g.dataset.m;render()}}};
 const renderRep=()=>{if(per==='año')return renderRepYear();const mon=curMon(),acct=ui.acct,ms=[];for(let i=11;i>=0;i--)ms.push(mshift(month,-i));const S=ms.map(k=>({k,...sums(k,mon,acct)}));
   $('#rsub').textContent=acct?accOf(acct).n:(mon==='USD'?'Dólares':'Pesos');
-  const bars=barsSvg(S,mon,(k,l)=>l?mname(k,1):mname(k).slice(0,3),month);
+  const f0=S.findIndex(s=>s.i||s.g),SB=S.slice(f0<0?6:Math.min(f0,6));
+  const bars=barsSvg(SB,mon,(k,l)=>l?mname(k,1):mname(k).slice(0,3),month);
   const act=S.filter(s=>s.i||s.g),avgG=act.length?act.reduce((t,s)=>t+s.g,0)/act.length:0,avgS=act.length?act.reduce((t,s)=>t+s.i-s.g,0)/act.length:0;
   const cur=S[11],prev=S[10],pk=mname(prev.k);
   const rows=catRows(cur.by,prev.by,cur.g,mon);
@@ -297,7 +304,7 @@ const renderRep=()=>{if(per==='año')return renderRepYear();const mon=curMon(),a
   const topDay=Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0],biggest=mm.slice().sort((a,b)=>b.monto-a.monto)[0];
   const days=month===today().slice(0,7)?Number(today().slice(8)):daysIn(month),dG=prev.g?Math.round((cur.g-prev.g)/prev.g*100):null;
   const who={};if(cfg.miembros.length>1)for(const m of mm)if(m.quien)who[m.quien]=(who[m.quien]||0)+m.monto;
-  $('#rep').innerHTML=`<div class="rep-grid"><div class="card"><div class="ch"><h3>Últimos 12 meses</h3><span class="lg"><i class="bi"></i>Ingresos <i class="bg"></i>Gastos</span></div>
+  $('#rep').innerHTML=`<div class="rep-grid"><div class="card"><div class="ch"><h3>Últimos ${SB.length} meses</h3><span class="lg"><i class="bi"></i>Ingresos <i class="bg"></i>Gastos</span></div>
      ${bars}
      <div class="kp3"><div><small>Gasto promedio</small><b>${esc(short(avgG,mon))}</b><span>por mes</span></div><div><small>Ahorro promedio</small><b class="${avgS<0?'out':'in'}">${esc(short(avgS,mon))}</b><span>por mes</span></div></div></div>
    <div class="card"><div class="ch"><h3>${esc(mname(month))} en números</h3></div>
@@ -691,7 +698,8 @@ const ringDraw=()=>{const r=$('#ring');if(!r||!MO())return;r.classList.remove('a
 let fxT;const fxIn=()=>{if(!MO())return;const v=$('.view.act');if(!v)return;
   v.querySelectorAll('.hrow,.brow,.crow,.rep-grid>.card,#groups>.grp,#bmore .cat,#hcats .cat').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,10)));
   v.classList.remove('fx');void v.offsetWidth;v.classList.add('fx');clearTimeout(fxT);fxT=setTimeout(()=>v.classList.remove('fx'),1300);if(v.id==='v-home')ringDraw()};
-let booted=false;const afterRender=()=>{if(!booted&&authSettled&&!document.body.classList.contains('gated')){booted=true;requestAnimationFrame(fxIn)}};
+const unsplash=()=>{const s=$('#splash');if(!s||s.classList.contains('bye'))return;s.classList.add('bye');setTimeout(()=>s.remove(),450)};
+let booted=false;const afterRender=()=>{if(authSettled)unsplash();if(!booted&&authSettled&&!document.body.classList.contains('gated')){booted=true;requestAnimationFrame(fxIn)}};
 const shake=(el=$('.amtbox'))=>{navigator.vibrate?.(30);if(el&&MO())el.animate([{transform:'none'},{transform:'translateX(-7px)'},{transform:'translateX(6px)'},{transform:'translateX(-4px)'},{transform:'translateX(2px)'},{transform:'none'}],{duration:340,easing:'ease-out'})};
 const fitAv=()=>{const a=$('#av');if(!a)return;a.style.fontSize='';const box=a.parentElement,max=box.clientWidth-(a.previousElementSibling?.offsetWidth||0)-24;if(a.offsetWidth>max)a.style.fontSize=Math.max(20,parseFloat(getComputedStyle(a).fontSize)*max/a.offsetWidth).toFixed(1)+'px'};
 const bump=()=>{fitAv();const a=$('#av');if(a&&MO())a.animate([{transform:'scale(1.08)'},{transform:'none'}],{duration:170,easing:'ease-out'})};
