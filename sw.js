@@ -1,8 +1,8 @@
 // Service worker: guarda la app para que abra sin conexión. Los datos van por Supabase (no se cachean aquí).
-const V = 'gastos-v19';
+const V = 'gastos-v20';
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
 const SHELL = ['./', './index.html', './app.js', './config.js', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-180.png'];
+  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-180.png', './icons/icon.svg', './icons/favicon-64.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL).then(() => c.add(new Request(LIB, {mode: 'cors'})).catch(() => {}))).then(() => self.skipWaiting()));
 });

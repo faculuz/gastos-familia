@@ -33,7 +33,7 @@ const today=()=>dkey(new Date());
 const pdate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d||1)};
 const mshift=(k,n)=>{const d=pdate(k+'-01');d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const mname=(k,long)=>pdate(k+'-01').toLocaleDateString('es-UY',long?{month:'long',year:'numeric'}:{month:'long'});
-const fmt=(n,c)=>{const neg=n<0,a=Math.abs(n),s=a.toLocaleString('es-UY',{maximumFractionDigits:2,minimumFractionDigits:0});return(neg?'−':'')+(c==='USD'?'US$ ':'$ ')+s};
+const fmt=(n,c)=>{const neg=n<0,a=Math.abs(n),s=a.toLocaleString('es-UY',{maximumFractionDigits:2,minimumFractionDigits:0});return(neg?'−':'')+(c==='USD'?'US$\u00a0':'$\u00a0')+s};
 const dlab=s=>{if(s===today())return'Hoy';const y=new Date();y.setDate(y.getDate()-1);if(s===dkey(y))return'Ayer';return pdate(s).toLocaleDateString('es-UY',{weekday:'long',day:'numeric',month:'long'})};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const sid=n=>(n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'').slice(0,16)||'c')+'_'+Math.random().toString(36).slice(2,5);
@@ -45,7 +45,7 @@ function normCfg(c){c=c||{};return{moneda:c.moneda==='USD'?'USD':'UYU',miembros:
 const catOf=(t,id)=>cfg[t]?.find(c=>c.id===id)||{id,n:id||'Sin categoría',i:'dots',c:'#64748b'};
 const accOf=id=>cfg.cuentas.find(a=>a.id===id)||{id,n:id||'Cuenta',i:'wallet',mon:'UYU',ini:0};
 const clean=r=>({tipo:['gasto','ingreso','transferencia'].includes(r.tipo)?r.tipo:'gasto',monto:Number(r.monto),monto_destino:r.monto_destino?Number(r.monto_destino):null,moneda:r.moneda==='USD'?'USD':'UYU',categoria:r.categoria?String(r.categoria):null,cuenta:String(r.cuenta||''),cuenta_destino:r.cuenta_destino?String(r.cuenta_destino):null,quien:String(r.quien||''),fecha:String(r.fecha).slice(0,10),nota:String(r.nota||''),creado:String(r.creado||''),editado:r.editado||null});
-const setSync=(on,t)=>{$('#sync').classList.toggle('on',on);$('#sync').lastElementChild.textContent=t};
+const setSync=(on,t)=>{$('#sync').classList.toggle('on',on);$('#sync').classList.toggle('loc',mode!=='cloud'&&t==='En este equipo');$('#sync').lastElementChild.textContent=t};
 let tT;const toast=(msg,undo)=>{$('#tmsg').textContent=msg;const b=$('#tbtn');b.hidden=!undo;b.onclick=()=>{undo();hideT()};$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(hideT,undo?6000:2600)};
 const hideT=()=>$('#toast').classList.remove('on');
 const applyTheme=()=>{const r=document.documentElement;if(ui.theme==='auto')r.removeAttribute('data-theme');else r.dataset.theme=ui.theme};
@@ -121,7 +121,7 @@ const saldo=a=>{let s=a.ini||0;for(const[,m]of all()){if(m.tipo==='transferencia
 
 /* ───────── interfaz ───────── */
 const num=n=>Math.round(n).toLocaleString('es-UY');
-const short=(n,c)=>{const a=Math.abs(n),s=(c==='USD'?'US$ ':'$ ');return(n<0?'−':'')+s+(a>=1e6?(a/1e6).toLocaleString('es-UY',{maximumFractionDigits:1})+' M':a>=1e4?num(a/1e3)+' mil':num(a))};
+const short=(n,c)=>{const a=Math.abs(n),s=(c==='USD'?'US$\u00a0':'$\u00a0');return(n<0?'−':'')+s+(a>=1e6?(a/1e6).toLocaleString('es-UY',{maximumFractionDigits:1})+'\u00a0M':a>=1e4?num(a/1e3)+'\u00a0mil':num(a))};
 const monthMovs=(k,mon,acct=null)=>all().filter(([,m])=>m.fecha.startsWith(k)&&m.tipo!=='transferencia'&&m.moneda===mon&&(!acct||m.cuenta===acct)).map(([,m])=>m);
 const sums=(k,mon,acct=null)=>{let i=0,g=0;const by={};for(const m of monthMovs(k,mon,acct)){if(m.tipo==='ingreso')i+=m.monto;else{g+=m.monto;by[m.categoria]=(by[m.categoria]||0)+m.monto}}return{i,g,by}};
 const presu=()=>cfg.presu||{};
@@ -147,8 +147,8 @@ const renderHome=()=>{ui.t='gasto';const mon=curMon(),inM=all().filter(([,m])=>m
   const b=ti-to,tot=to,cats=cfg.gasto,TR={id:'__tr',n:'Transferencias',i:'swap',c:'#94a3a0'},P=mon===cfg.moneda&&per==='mes'?presu():{};
   const cOf=k=>k==='__tr'?TR:catOf('gasto',k);
   const segs=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({k,v,c:cOf(k)}));
-  /* en la dona mostramos hasta 5 segmentos principales + "Otras" si hay más, para que sea súper limpia */
-  const MAXD=5;let dsegs=segs;
+  /* en la dona mostramos hasta 7 categorías con su color; si hay más, el resto va junto en "Otras" */
+  const MAXD=7;let dsegs=segs;
   if(segs.length>MAXD+1){const top=segs.slice(0,MAXD),restV=segs.slice(MAXD).reduce((s,g)=>s+g.v,0);dsegs=[...top,{k:'__oth',v:restV,c:{id:'__oth',n:'Otras categorías',i:'dots',c:'#94a3b8'}}]}
   let acc=0;for(const g of dsegs){g.a0=acc/tot*360;acc+=g.v;g.a1=acc/tot*360}
   const R=88,W=22,pt=(a,r)=>{const t=(a-90)*Math.PI/180;return[r*Math.cos(t),r*Math.sin(t)]},f1=x=>x.toFixed(1);
