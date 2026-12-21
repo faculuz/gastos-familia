@@ -219,7 +219,7 @@ const renderList=()=>{const mon=curMon(),q=$('#q').value.trim().toLowerCase(),fk
   if(q)rows=rows.filter(([,m])=>[m.nota,m.quien,m.categoria&&catOf(m.tipo,m.categoria).n,accOf(m.cuenta).n,String(m.monto)].join(' ').toLowerCase().includes(q));
   rows.sort((a,b)=>b[1].fecha.localeCompare(a[1].fecha)||String(b[1].creado).localeCompare(String(a[1].creado)));
   $$('#lf button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===fk));
-  if(!rows.length){$('#groups').innerHTML=`<div class="empty">${icon('receipt','i big')}<b>${q?'Nada coincide con la búsqueda':'Sin movimientos en '+esc(plab())}</b><span>${q?'Probá con otra palabra.':'Tocá <b class="out">− Gasto</b> o <b class="in">+ Ingreso</b> abajo para anotar.'}</span></div>`;return}
+  if(!rows.length){$('#groups').innerHTML=`<div class="empty">${icon('receipt','i big')}<b>${q?'Nada coincide con la búsqueda':'Sin movimientos en '+esc(plab())}</b><span>${q?'Probá con otra palabra.':'Anotá un <button class="lnk out" data-add="gasto">− Gasto</button> o un <button class="lnk in" data-add="ingreso">+ Ingreso</button>'}</span></div>`;$$('#groups [data-add]').forEach(b=>b.onclick=()=>openAdd(b.dataset.add));return}
   const pendSet=new Set();for(const o of outbox){if(o.id)pendSet.add(o.id);else if(o.op==='bulk')for(const id of o.ids)pendSet.add(id)}
   const groups=new Map();
   for(const r of rows){const m=r[1];const k=ui.g==='dia'?m.fecha:(m.tipo==='transferencia'?'t:':m.tipo[0]+':')+(m.categoria||'');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
@@ -430,7 +430,7 @@ const saveAdd=()=>{const raw=evalExpr(F.ex||'0');if(!F.ex){shake();toast('Escrib
   ui.lastMem=F.quien||ui.lastMem;lsSet('gf.lastAcc',F.cuenta);saveUi();closeDlg();
   if(!m.fecha.startsWith(pk()))month=m.fecha.slice(0,7);putMov(id,m);
   toast(fj?`Anotado. Se repite solo el día ${fj.dia} de cada mes`:prev?'Cambios guardados':m.tipo==='transferencia'?'Transferencia anotada':`${m.tipo==='gasto'?'Gasto':'Ingreso'} de ${fmt(monto,m.moneda)} en ${catOf(m.tipo,m.categoria).n}`,prev?null:()=>delMov(id));afterSave(id,m)};
-$('#addg').onclick=()=>openAdd('gasto');$('#addi').onclick=()=>openAdd('ingreso');
+$('#addg').onclick=()=>openAdd('gasto');$('#addi').onclick=()=>openAdd('ingreso');$$('.hadd').forEach(b=>b.onclick=()=>openAdd(b.dataset.t));
 $('#trb').onclick=()=>{if(cfg.cuentas.length<2){toast('Agregá otra cuenta para transferir');return openAccounts()}openAdd('transferencia')};
 
 /* elegir cuenta */
@@ -439,9 +439,9 @@ $('#acctb').onclick=()=>{const rows=[{id:'',n:'Todas las cuentas',i:'wallet'},..
   $('#sheet .menu').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;ui.acct=b.dataset.a||null;saveUi();closeDlg();render()};$('#toacc').onclick=openAccounts};
 
 /* guía de primeros pasos */
-const TOUR=[['#hcats','Resumen y anotación rápida','Arriba ves la gráfica de gastos del mes y acá cada categoría con su porcentaje. Tocá cualquiera para anotar en 2 toques.'],['#nav .acts','Gasto o ingreso','También podés usar <b class="out">−</b> para un gasto y <b class="in">+</b> para un ingreso.'],['.mbar','Cambiá de mes','Usá las flechas o deslizá la pantalla hacia los costados.'],['#nav [data-v=v-budget]','Ponete topes','En Presupuesto elegís cuánto gastar por categoría y ves cuánto te queda.'],['#menub','Todo lo demás','Categorías, cuentas, familia e <b>Importar de Monefy</b> están en el menú.']];
+const TOUR=[['#hcats','Resumen y anotación rápida','Arriba ves la gráfica de gastos del mes y acá cada categoría con su porcentaje. Tocá cualquiera para anotar en 2 toques.'],['.hacts,#nav .acts','Gasto o ingreso','Tocá <b class="out">− Gasto</b> o <b class="in">+ Ingreso</b> para anotar con el teclado, eligiendo cuenta, fecha y nota.'],['.mbar','Cambiá de mes','Usá las flechas o deslizá la pantalla hacia los costados.'],['#nav [data-v=v-budget]','Ponete topes','En Presupuesto elegís cuánto gastar por categoría y ves cuánto te queda.'],['#menub','Todo lo demás','Categorías, cuentas, familia e <b>Importar de Monefy</b> están en el menú.']];
 let tourOn=false;const maybeTour=()=>{if(!authSettled||tourOn||lsGet('gf.tour',0)||document.body.classList.contains('gated')||dlg.open)return;tourOn=true;tourT=setTimeout(()=>tour(0),700)};
-const tour=i=>{$('#tour')?.remove();if(document.body.classList.contains('gated')||dlg.open){tourOn=false;return}if(i>=TOUR.length){lsSet('gf.tour',1);tourOn=false;return}const[sel,t,d]=TOUR[i],el=$(sel);if(!el||!el.getClientRects().length)return tour(i+1);
+const tour=i=>{$('#tour')?.remove();if(document.body.classList.contains('gated')||dlg.open){tourOn=false;return}if(i>=TOUR.length){lsSet('gf.tour',1);tourOn=false;return}const[sel,t,d]=TOUR[i],el=$$(sel).find(e=>e.getClientRects().length)||$(sel);if(!el||!el.getClientRects().length)return tour(i+1);
   if(view!=='v-home'&&i===0)show('v-home');const r=el.getBoundingClientRect(),pad=6,below=r.top+r.height/2<innerHeight/2;
   document.body.insertAdjacentHTML('beforeend',`<div class="tour" id="tour" role="dialog" aria-label="${esc(t)}"><div class="hole" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px"></div>
    <div class="bub" style="${below?`top:${Math.min(innerHeight-190,r.bottom+14)}px`:`bottom:${Math.min(innerHeight-190,innerHeight-r.top+14)}px`}"><small>${i+1} de ${TOUR.length}</small><b>${t}</b><p>${d}</p><div class="tb"><button class="link" id="tskip">Saltar</button><button class="btn" id="tnext">${i<TOUR.length-1?'Siguiente':'¡Empezar!'}</button></div></div></div>`);
