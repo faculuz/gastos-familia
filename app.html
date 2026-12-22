@@ -666,7 +666,7 @@ body.gated .top,body.gated .mbar,body.gated main,body.gated .nav{visibility:hidd
 
 /* toast */
 .toast{
- position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(82px + env(safe-area-inset-bottom));
+ position:fixed;top:auto;left:0;right:0;border:0;margin:0 auto;width:max-content;bottom:calc(82px + env(safe-area-inset-bottom));
  transform:translateY(16px);opacity:0;
  background:var(--ink);color:var(--sf);
  padding:10px 14px 10px 16px;border-radius:16px;
@@ -676,6 +676,9 @@ body.gated .top,body.gated .mbar,body.gated main,body.gated .nav{visibility:hidd
  box-shadow:0 12px 28px rgba(0,0,0,.26);
 }
 .toast.on{opacity:1;transform:none;pointer-events:auto}
+.toast.alto{bottom:auto;top:calc(env(safe-area-inset-top) + 14px)}
+.pwho{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.pwho button{min-height:62px;border:0;border-radius:18px;background:var(--btn);color:var(--onbtn);font:inherit;font-weight:800;font-size:18px;cursor:pointer;padding:8px 12px;overflow-wrap:anywhere}
 .toast #tmsg{min-width:0;overflow-wrap:anywhere;line-height:1.35}
 .toast button{background:none;border:0;color:var(--mint);font-weight:800;min-height:34px;white-space:nowrap;flex:none;padding:0 4px}
 @media(min-width:900px){.toast{bottom:24px;left:248px}}
@@ -799,7 +802,7 @@ body.gated .top,body.gated .mbar,body.gated main,body.gated .nav{visibility:hidd
 </nav>
 
 <dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
-<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tbtn" hidden>Deshacer</button></div>
+<div class="toast" id="toast" role="status" popover="manual"><span id="tmsg"></span><button id="tbtn" hidden>Deshacer</button></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <script src="config.js"></script>

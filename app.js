@@ -46,7 +46,9 @@ const catOf=(t,id)=>cfg[t]?.find(c=>c.id===id)||{id,n:id||'Sin categoría',i:'do
 const accOf=id=>cfg.cuentas.find(a=>a.id===id)||{id,n:id||'Cuenta',i:'wallet',mon:'UYU',ini:0};
 const clean=r=>({tipo:['gasto','ingreso','transferencia'].includes(r.tipo)?r.tipo:'gasto',monto:Number(r.monto),monto_destino:r.monto_destino?Number(r.monto_destino):null,moneda:r.moneda==='USD'?'USD':'UYU',categoria:r.categoria?String(r.categoria):null,cuenta:String(r.cuenta||''),cuenta_destino:r.cuenta_destino?String(r.cuenta_destino):null,quien:String(r.quien||''),fecha:String(r.fecha).slice(0,10),nota:String(r.nota||''),creado:String(r.creado||''),editado:r.editado||null});
 const setSync=(on,t)=>{$('#sync').classList.toggle('on',on);$('#sync').classList.toggle('loc',mode!=='cloud'&&t==='En este equipo');$('#sync').lastElementChild.textContent=t};
-let tT;const toast=(msg,undo)=>{$('#tmsg').textContent=msg;const b=$('#tbtn');b.hidden=!undo;b.onclick=()=>{undo();hideT()};$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(hideT,undo?6000:2600)};
+let tT;const toast=(msg,undo)=>{$('#tmsg').textContent=msg;const b=$('#tbtn');b.hidden=!undo;b.onclick=()=>{undo();hideT()};const t=$('#toast');
+  /* Por encima de las ventanas abiertas: si no, el aviso queda tapado. */
+  t.classList.toggle('alto',dlg.open&&dlg.classList.contains('kpad')&&!closingA);if(t.showPopover){if(t.matches(':popover-open'))t.hidePopover();t.showPopover();t.offsetWidth}t.classList.add('on');clearTimeout(tT);tT=setTimeout(hideT,undo?6000:2600)};
 const hideT=()=>$('#toast').classList.remove('on');
 const applyTheme=()=>{const r=document.documentElement;if(ui.theme==='auto')r.removeAttribute('data-theme');else r.dataset.theme=ui.theme};
 
@@ -410,6 +412,7 @@ const paintAdd=()=>{const t=F.tipo,acc=accOf(F.cuenta),sym=acc.mon==='USD'?'US$'
   let mid='';
   if(t==='transferencia'){const diff=F.cuenta_destino&&accOf(F.cuenta).mon!==accOf(F.cuenta_destino).mon;
     mid=`<div class="trf">${sel('fa',accItems,F.cuenta,acc.n,accOf(F.cuenta).i,'Cuenta de origen')}<span class="arr">${icon('chevr')}</span>${sel('fb',accItems.filter(a=>a.id!==F.cuenta),F.cuenta_destino,accOf(F.cuenta_destino).n,accOf(F.cuenta_destino).i,'Cuenta de destino')}</div>${diff?`<input class="fld" id="fmd" inputmode="decimal" placeholder="Monto que llega (${accOf(F.cuenta_destino).mon==='USD'?'US$':'$'})" value="${esc(F.md)}">`:''}`}
+  else if(F.ask)mid=`<div class="lbl">${t==='gasto'?'¿Quién hizo el gasto?':'¿Quién lo recibió?'}</div><div class="pwho" id="pwho">${cfg.miembros.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
   else if(F.pick||!c)mid=`<div class="lbl">¿En qué categoría?</div><div class="cats pick" id="pcats">${cfg[t].map(x=>`<button type="button" class="cat" aria-pressed="${x.id===F.categoria}" data-c="${esc(x.id)}"><span class="dot" style="background:${x.c}">${icon(x.i)}</span><span class="n">${esc(x.n)}</span></button>`).join('')}</div><button type="button" class="lnk catedit" id="cated">${icon('tag')}Agregar o editar categorías</button>`;
   else{const sg=noteSugs(t,F.categoria).filter(s=>s!==F.nota);
     mid=`<button type="button" class="selcat" id="chg"><span class="dot" style="background:${c.c}">${icon(c.i)}</span><span class="tx"><b>${esc(c.n)}</b><small>Tocá para cambiar la categoría</small></span>${icon('chev','i')}</button>
@@ -420,10 +423,10 @@ const paintAdd=()=>{const t=F.tipo,acc=accOf(F.cuenta),sym=acc.mon==='USD'?'US$'
    <div class="mid">${mid}</div>
    <div class="kp" id="kp">${['1','2','3','⌫','4','5','6','+','7','8','9','−',',','0'].map(k=>`<button type="button" data-k="${k}" class="${/[⌫+−]/.test(k)?'op':''}"${k==='⌫'?' aria-label="Borrar número"':''}>${k}</button>`).join('')}<button type="button" class="ok ${cls}" id="fok">${icon('check')}<span>${F.id?'Guardar':'Listo'}</span></button></div>`;
   $('#sclose').onclick=closeDlg;
-  $('#tseg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.dataset.t===F.tipo)return;F.tipo=b.dataset.t;if(F.tipo!=='transferencia'&&!cfg[F.tipo].some(x=>x.id===F.categoria)){F.categoria=null;F.pick=true}paintAdd()};
+  $('#tseg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.dataset.t===F.tipo)return;F.tipo=b.dataset.t;F.ask=false;if(F.tipo!=='transferencia'&&!cfg[F.tipo].some(x=>x.id===F.categoria)){F.categoria=null;F.pick=true}paintAdd()};
   $('#kp').onpointerdown=()=>{const a=document.activeElement;if(a&&a.matches('input,textarea'))a.blur()};$('#kp').onclick=e=>{const b=e.target.closest('[data-k]');if(b)kpKey(b.dataset.k)};$('#fok').onclick=saveAdd;
   $('#fdate').onchange=e=>{F.fecha=e.target.value||today();paintAdd()};
-  if($('#facc'))$('#facc').onchange=e=>{if(e.target.value==='__edit'){dlg.classList.remove('kpad');return openAccounts()}F.cuenta=e.target.value;paintAdd()};if($('#cated'))$('#cated').onclick=()=>{dlg.classList.remove('kpad');openCats(F.tipo)};if($('#fwho'))$('#fwho').onchange=e=>{F.quien=e.target.value||null;paintAdd()};
+  if($('#facc'))$('#facc').onchange=e=>{if(e.target.value==='__edit'){dlg.classList.remove('kpad');return openAccounts()}F.cuenta=e.target.value;paintAdd()};if($('#cated'))$('#cated').onclick=()=>{dlg.classList.remove('kpad');openCats(F.tipo)};if($('#fwho'))$('#fwho').onchange=e=>{F.quien=e.target.value||null;F.ask=false;paintAdd()};if($('#pwho'))$('#pwho').onclick=e=>{const b=e.target.closest('[data-n]');if(b){F.quien=b.dataset.n;F.ask=false;saveAdd()}};
   if($('#fa'))$('#fa').onchange=e=>{F.cuenta=e.target.value;if(F.cuenta_destino===F.cuenta)F.cuenta_destino=cfg.cuentas.find(a=>a.id!==F.cuenta)?.id;paintAdd()};
   if($('#fb'))$('#fb').onchange=e=>{F.cuenta_destino=e.target.value;paintAdd()};if($('#fmd'))$('#fmd').oninput=e=>{F.md=e.target.value};
   if($('#pcats'))$('#pcats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){F.categoria=b.dataset.c;F.pick=false;paintAdd();sheetSwap(1)}};
@@ -443,7 +446,7 @@ const saveAdd=()=>{const raw=evalExpr(F.ex||'0');if(!F.ex){shake();toast('Escrib
   if(F.tipo==='transferencia'){if(!F.cuenta_destino||F.cuenta_destino===F.cuenta)return toast('Elegí la cuenta de destino');m.cuenta_destino=F.cuenta_destino;
     if(accOf(F.cuenta).mon!==accOf(F.cuenta_destino).mon){const m2=parseAmt(F.md);if(!m2)return toast('Escribí el monto que llega');m.monto_destino=m2}}
   else{if(!F.categoria){toast('Elegí una categoría');return}m.categoria=F.categoria}
-  if(F.tipo!=='transferencia'&&cfg.miembros.length>1&&!F.quien)return toast('Elegí quién');
+  if(F.tipo!=='transferencia'&&cfg.miembros.length>1&&!F.quien){F.ask=true;hideT();paintAdd();shake($('#pwho'));return}
   let id=F.id||F.fx||newId(),fj=null;
   if(F.rep&&!F.id&&!F.fx&&F.tipo!=='transferencia'){fj={id:newId(),tipo:F.tipo,cat:F.categoria,n:m.nota,monto,aviso:false,dia:+m.fecha.slice(8),cuenta:F.cuenta,alta:m.fecha,skip:[],on:true};cfg.fijos=[...(cfg.fijos||[]),fj];id=fxId(fj,m.fecha.slice(0,7));putCfg()}
   const prev=movs[id];m.creado=prev?.creado||new Date().toISOString();m.editado=prev?new Date().toISOString():null;
