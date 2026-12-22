@@ -5,7 +5,10 @@ App web instalable (PWA) para anotar gastos e ingresos de la familia, con cuenta
 - Datos compartidos en Supabase (proyecto `gastos-familia`), con acceso solo para los miembros de cada familia.
 - Funciona sin conexión y sube los cambios cuando vuelve la señal.
 - Se publica con GitHub Pages desde la rama `main`.
-- `conoce.html` es la página de presentación y `privacidad.html` la política de privacidad; las dos usan `paginas.css`.
+- `index.html` es la portada (landing) y `app.html` es la app. Quien ya usa la app pasa directo de la portada a la app; `./?info` muestra siempre la portada. `conoce.html` solo redirige.
+- `privacidad.html` es la política de privacidad. La portada y esa página usan `paginas.css`.
+- `capturas/` tiene las imágenes y el video de demostración, con datos inventados.
 - El borrado de cuenta necesita la función `eliminar_cuenta()` de `supabase/migrations/`: aplicarla antes de publicar.
 - `marca.html` es el manual de marca; los logos están en `marca/`.
 - `correo/acceso.html` es el correo con el código de entrada (se pega en Supabase). `CNAME` define la dirección pública.
+- Sincronización: `movimientos.act` lo pone el servidor en cada cambio, y la app baja solo lo posterior a su última lectura.

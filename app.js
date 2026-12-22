@@ -70,12 +70,25 @@ const putMov=(id,m)=>{movs[id]=m;persist();render();if(mode==='cloud')queue({op:
 const delMov=id=>{fxTomb(id);delete movs[id];persist();render();if(mode==='cloud')queue({op:'del',id})};
 const putCfg=()=>{persist();render();if(mode==='cloud')queue({op:'cfg',c:cfg})};
 const applyFam=f=>{fam={id:f.id,nombre:f.nombre,codigo:f.codigo};cfg=normCfg(f.ajustes)};
-const allMovs=async()=>{let out=[];for(let from=0;;from+=1000){const r=await sb.from('movimientos').select('*').eq('familia_id',fam.id).order('id').range(from,from+999);if(r.error)return r;out=out.concat(r.data||[]);if(!r.data||r.data.length<1000)return{data:out}}};
-const pull=async()=>{if(mode!=='cloud'||!navigator.onLine)return;
-  const[fr,mr]=await Promise.all([sb.from('familias').select('*').eq('id',fam.id).maybeSingle(),allMovs()]);
+const allMovs=async(desde,solo)=>{let out=[];for(let from=0;;from+=1000){let q=sb.from('movimientos').select('*').eq('familia_id',fam.id);if(desde)q=q[solo?'gt':'gte']('act',desde);
+  const r=await q.order('id').range(from,from+999);if(r.error)return r;out=out.concat(r.data||[]);if(!r.data||r.data.length<1000)return{data:out}}};
+/* El margen de 15 s cubre cambios que se estaban guardando justo durante la lectura; «ok» = ya se releyó después de ese margen. */
+/* Baja solo lo que cambió desde la última vez. Si la cantidad no coincide con la del servidor (hubo borrados), baja todo. */
+const pullNew=async()=>{const d0=lsGet('gf.desde.'+fam.id,null);
+  if(!d0?.m||outbox.length||!Object.keys(movs).length)return null;
+  const[d,c]=await Promise.all([allMovs(d0.ok?d0.m:new Date(new Date(d0.m)-15000).toISOString(),d0.ok),sb.from('movimientos').select('id',{count:'exact',head:true}).eq('familia_id',fam.id)]);
+  if(d.error||c.error||outbox.length)return null;const n={...movs};for(const r of d.data)n[r.id]=clean(r);
+  return Object.keys(n).length===c.count?{n,rows:d.data}:null};
+const pull=async()=>{if(mode!=='cloud'||!navigator.onLine)return;const fid=fam.id,t0=Date.now();
+  const[fr,inc]=await Promise.all([sb.from('familias').select('*').eq('id',fid).maybeSingle(),pullNew()]);
+  let n=inc?.n,rows=inc?.rows;
+  if(!inc){const mr=await allMovs();if(mr.data){rows=mr.data;n={};for(const r of rows)n[r.id]=clean(r)}}
+  if(mode!=='cloud'||fam?.id!==fid)return;
   if(fr.data&&!outbox.some(o=>o.op==='cfg'))applyFam(fr.data);
-  if(mr.data){const n={};for(const r of mr.data)n[r.id]=clean(r);for(const o of outbox){if(o.op==='put')n[o.id]=o.m;if(o.op==='del')delete n[o.id];if(o.op==='bulk')for(const id of o.ids)if(movs[id])n[id]=movs[id]}movs=n}
-  persist();render();statusTxt();runFijos()};
+  if(n){for(const o of outbox){if(o.op==='put')n[o.id]=o.m;if(o.op==='del')delete n[o.id];if(o.op==='bulk')for(const id of o.ids)if(movs[id])n[id]=movs[id]}movs=n}
+  persist();if(n){const k='gf.desde.'+fid,v=lsGet(k,null),a=inc?v.m:null,m=rows.reduce((x,r)=>r.act&&(!x||r.act>x)?r.act:x,a);
+    if(m)lsSet(k,m===v?.m?{m,t:v.t,ok:v.ok||t0-v.t>15000}:{m,t:Date.now(),ok:false})}
+  render();statusTxt();runFijos()};
 let soonT;const soon=()=>{clearTimeout(soonT);soonT=setTimeout(()=>{persist();render()},300)};
 const listen=()=>{if(chan)sb.removeChannel(chan);
   chan=sb.channel('fam-'+fam.id)

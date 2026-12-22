@@ -3,7 +3,7 @@
   "short_name": "Que Rinda",
   "description": "Anotá los gastos de la familia en segundos y mirá el resumen del mes.",
   "lang": "es-UY",
-  "start_url": "./?origen=app",
+  "start_url": "./app.html?origen=app",
   "scope": "./",
   "id": "./",
   "display": "standalone",
@@ -18,6 +18,6 @@
     {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
   "shortcuts": [
-    {"name": "Anotar gasto", "url": "./?v=anotar", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+    {"name": "Anotar gasto", "url": "./app.html?v=anotar", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
   ]
 }

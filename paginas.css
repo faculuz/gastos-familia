@@ -1,4 +1,4 @@
-/* Páginas informativas (conoce.html y privacidad.html). Mismos colores y letra que la app. */
+/* Páginas informativas (portada y privacidad.html). Mismos colores y letra que la app. */
 :root{color-scheme:light dark;
  --bg:light-dark(#f2f1ec,#0a1228);--sf:light-dark(#fff,#121d3b);--ink:light-dark(#0d1b3e,#f2f1ec);--mut:light-dark(#565e7c,#9aa6c6);
  --line:light-dark(#dcd9cf,#27365f);--in:light-dark(#007547,#00d680);--brand:#0d1b3e}
@@ -39,10 +39,33 @@ p{margin:0;text-wrap:pretty}
 .mas dl>div{border-top:1px solid var(--line);padding:20px 0}
 .mas dt{font-weight:700}.mas dd{margin:4px 0 0;color:var(--mut);font-size:16px}
 .inst{padding:72px 0}
-.inst .dos{display:grid;grid-template-columns:1fr 1fr;gap:28px 56px;margin:28px 0 36px}
 .inst h3{font-size:19px}.inst ol{margin:10px 0 0;padding-left:22px;color:var(--mut)}
 footer{border-top:1px solid var(--line);padding:28px 0 44px;color:var(--mut);font-size:15px}
 footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+
+.bts{display:flex;flex-wrap:wrap;gap:12px}
+button.boton{border:0;font:inherit;font-weight:800;cursor:pointer}
+.boton.b2{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff59}.boton.b2:hover{background:#ffffff14}
+.boton.b3{background:light-dark(#0d1b3e,#00d680);color:light-dark(#fff,#0d1b3e)}
+blockquote{margin:0}cite{display:block;font-style:normal;font-weight:700;font-size:16px;margin-top:14px;color:var(--in)}
+.fe{padding:96px 0}.fe .w{display:grid;grid-template-columns:1.1fr 1fr;gap:72px;align-items:start}
+.fe blockquote p{font:600 clamp(28px,3.9vw,44px)/1.16 Outfit,sans-serif;letter-spacing:-.02em}
+.med h2{font-size:26px;font-weight:600}.med p{margin-top:16px;color:var(--mut)}
+.demo{background:var(--brand);color:#fff;padding:80px 0}.demo .w{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.demo h2{font-size:clamp(29px,4vw,42px);font-weight:600}.demo p{color:#c9d0e4;margin:16px 0 28px;max-width:30em}.demo .boton{background:#00d680;color:#0d1b3e}
+.demo video{max-width:300px;margin-inline:auto}
+.chico{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}.paso .chico p{margin:0;color:var(--ink);font-size:19px;font-weight:600}.chico cite{margin-top:4px}
+.charla{padding:80px 0}.charla h2,.preg h2,.apoyo h2{font-size:clamp(27px,3.6vw,36px);font-weight:600}
+.charla .w>p,.inst .w>p{margin-top:14px;color:var(--mut);max-width:40em}
+.charla ul{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:0 56px}.charla li{border-top:1px solid var(--line);padding:18px 0;font-size:19px;font-weight:600;line-height:1.4}
+.inst{background:var(--sf);border-block:1px solid var(--line);scroll-margin-top:0}
+.inst .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:36px 44px;margin-top:32px}.inst li+li{margin-top:9px}.inst li b{color:var(--ink)}
+.g{width:21px;height:21px;vertical-align:-5px;fill:var(--ink)}.g.l{fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.preg{padding:80px 0}.preg h2{margin-bottom:20px}details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700;padding:18px 0;font-size:18px}details p{color:var(--mut);max-width:44em;padding-bottom:20px}
+.apoyo{background:var(--sf);border-block:1px solid var(--line);padding:64px 0}.apoyo .w{display:grid;grid-template-columns:1.4fr auto;gap:32px 56px;align-items:center}.apoyo p{margin-top:12px;color:var(--mut)}
+.fin{background:var(--brand);color:#fff;padding:88px 0;text-align:center}.fin p{font:600 clamp(24px,3.2vw,36px)/1.25 Outfit,sans-serif;letter-spacing:-.015em;max-width:24em;margin-inline:auto}.fin cite{color:#00d680;margin-bottom:34px}
+footer small{flex-basis:100%;font-size:13.5px}
 
 .doc{width:min(680px,100% - 40px);margin-inline:auto;padding:36px 0 72px}
 .doc h1{font-size:clamp(32px,6vw,46px);font-weight:600}
@@ -54,5 +77,5 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
  .hero .in{grid-template-columns:1fr;gap:0;padding-top:24px}.hero .tx{padding-bottom:44px}
  .hero .corte{height:400px;max-width:290px}
  .paso{grid-template-columns:1fr;gap:36px;padding:60px 0}.paso.inv .im{order:0}
- .mas dl,.inst .dos{grid-template-columns:1fr}.mas,.inst{padding:56px 0}}
+ .mas dl,.charla ul,.inst .tres,.fe .w,.demo .w,.apoyo .w{grid-template-columns:1fr}.fe .w{gap:40px}.demo .w{gap:36px}.mas,.inst,.fe,.demo,.charla,.preg,.apoyo,.fin{padding:60px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
