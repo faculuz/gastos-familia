@@ -12,3 +12,4 @@ App web instalable (PWA) para anotar gastos e ingresos de la familia, con cuenta
 - `marca.html` es el manual de marca; los logos están en `marca/`.
 - `correo/acceso.html` es el correo con el código de entrada (se pega en Supabase). `CNAME` define la dirección pública.
 - Sincronización: `movimientos.act` lo pone el servidor en cada cambio, y la app baja solo lo posterior a su última lectura.
+- La persona de cada movimiento es opcional. Cada teléfono recuerda quién lo usa en `gf.yo.<familia>` (solo en ese equipo). La vista clara es la de fábrica.

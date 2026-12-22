@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="utf-8">
-<script>if(location.protocol==='http:'&&location.hostname==='querinda.facundoluzardo.com')location.replace('https:'+location.href.slice(5))</script>
+<script>if(location.protocol==='http:'&&location.hostname==='querinda.facundoluzardo.com')location.replace('https:'+location.href.slice(5));
+try{var u=JSON.parse(localStorage.getItem('gf.ui'))||{};if(u.theme==='dark'||u.tv&&u.theme)document.documentElement.dataset.theme=u.theme}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Anotá los gastos e ingresos de la familia en segundos, controlá tu presupuesto por categoría y mirá el resumen mensual.">
 <meta name="theme-color" content="#f2f1ec" media="(prefers-color-scheme: light)">
@@ -24,7 +25,7 @@
    LAYOUT: celular = cabecera limpia + mes arriba, dona completa en Inicio, botones de Gasto/Ingreso sobre la barra inferior.
    compu = riel lateral elegante, Inicio y Movimientos lado a lado, Informes en grilla de 2 columnas. */
 :root{
- color-scheme:light dark;
+ color-scheme:light;
  --bg:light-dark(#f2f1ec,#0a1228);
  --sf:light-dark(#ffffff,#121d3b);
  --sf2:light-dark(#efede6,#1a2749);
@@ -57,7 +58,7 @@
  --r:24px;
  --ease:cubic-bezier(.2,.8,.2,1);
 }
-:root[data-theme=light]{color-scheme:light}
+:root[data-theme=auto]{color-scheme:light dark}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%;overscroll-behavior-y:none}
@@ -626,28 +627,24 @@ dialog.kpad .sheet{height:100%;display:flex;flex-direction:column;padding-bottom
 /* entrada */
 .gate{
  position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px 18px;overflow:auto;
- background:var(--indigo);
- color:#f2f1ec;
+ background:var(--bg);color:var(--ink);
 }
 .gate[hidden]{display:none}
 .gbox{
  width:100%;max-width:400px;
- background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
- backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
- border-radius:28px;padding:26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.35);
+ background:var(--sf);border:1px solid var(--hair);
+ border-radius:28px;padding:26px 22px;box-shadow:var(--sh2);
 }
 .gbox img{display:block;margin-bottom:18px}
 .gbox h2{font-size:28px;margin:0 0 8px;line-height:1.12;letter-spacing:-.025em}
-.gbox p{margin:0 0 16px;opacity:.88;font-size:15px;line-height:1.45}
+.gbox p{margin:0 0 16px;color:var(--mut);font-size:15px;line-height:1.45}
 .gbox form{display:grid;gap:10px;margin-bottom:10px}
-.gbox .fld{background:#fff;color:#0d1b3e;border:0}
-.gbox .btn{background:var(--mint);color:var(--indigo);margin-top:0;box-shadow:none}
-.gbox .btn2{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.32)}
-.goo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:0;border-radius:16px;background:#fff;color:#0d1b3e;font:inherit;font-weight:700;cursor:pointer}.goo:disabled{opacity:.6}
-.gbox.cg #otpb{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.32)}
-.gbox .link{color:#8ff0c6;font-size:14.5px}
+.gbox .btn{margin-top:0;box-shadow:none}
+.goo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:1.5px solid light-dark(#0d1b3e,#fff);border-radius:16px;background:#fff;color:#0d1b3e;font:inherit;font-weight:700;cursor:pointer}.goo:disabled{opacity:.6}
+.gbox.cg #otpb{background:var(--sf2);color:var(--ink);border:1.5px solid var(--line)}
+.gbox .link{font-size:14.5px}
 .gbox .gl{margin:6px 0 0}.gbox .gl a{display:inline-flex;align-items:center;font-weight:600}
-.or{text-align:center;opacity:.65;margin:8px 0 10px;font-size:13.5px}
+.or{text-align:center;color:var(--mut);margin:8px 0 10px;font-size:13.5px}
 .inline{display:flex!important;gap:8px}.inline .fld{flex:1}
 body.gated .top,body.gated .mbar,body.gated main,body.gated .nav{visibility:hidden}
 
@@ -730,7 +727,7 @@ body.gated .top,body.gated .mbar,body.gated main,body.gated .nav{visibility:hidd
 <h1 class="sr-only">Que Rinda</h1>
 <section class="gate" id="gate" hidden>
   <div class="gbox">
-    <img src="marca/simbolo-negativo.svg" alt="" width="93" height="82">
+    <img src="icons/icon.svg" alt="" width="76" height="76">
     <div id="g-login">
       <h2>Que Rinda</h2>
       <p id="g-tx">Cada familiar entra con su email. Te mandamos un código, sin contraseña.</p>

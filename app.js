@@ -18,7 +18,7 @@ const CFG=window.GASTOS_CONFIG||{};
 const hasCloud=!!(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase);
 let sb=null,mode='local',fam=null,me=null,chan=null,flushing=false,authSettled=false;
 let movs={},cfg=structuredClone(DEF),outbox=[],month=null;
-const ui={t:'gasto',g:'dia',f:'todo',acct:null,open:{},lastMem:null,theme:'auto'};
+const ui={t:'gasto',g:'dia',f:'todo',acct:null,open:{},lastMem:null,theme:'light'};
 
 /* utilidades */
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
@@ -26,7 +26,7 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const key=()=>mode==='cloud'&&fam?'gf.nube.'+fam.id:'gf.local';
 const persist=()=>lsSet(key(),{movs,cfg,outbox,fam:mode==='cloud'?fam:null});
 const restore=()=>{const o=lsGet(key(),null);movs=o?.movs||{};cfg=normCfg(o?.cfg);outbox=o?.outbox||[]};
-const saveUi=()=>lsSet('gf.ui',{g:ui.g,acct:ui.acct,lastMem:ui.lastMem,theme:ui.theme});
+const saveUi=()=>lsSet('gf.ui',{g:ui.g,acct:ui.acct,lastMem:ui.lastMem,theme:ui.theme,tv:1});
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>dkey(new Date());
@@ -50,7 +50,7 @@ let tT;const toast=(msg,undo)=>{$('#tmsg').textContent=msg;const b=$('#tbtn');b.
   /* Por encima de las ventanas abiertas: si no, el aviso queda tapado. */
   t.classList.toggle('alto',dlg.open&&dlg.classList.contains('kpad')&&!closingA);if(t.showPopover){if(t.matches(':popover-open'))t.hidePopover();t.showPopover();t.offsetWidth}t.classList.add('on');clearTimeout(tT);tT=setTimeout(hideT,undo?6000:2600)};
 const hideT=()=>$('#toast').classList.remove('on');
-const applyTheme=()=>{const r=document.documentElement;if(ui.theme==='auto')r.removeAttribute('data-theme');else r.dataset.theme=ui.theme};
+const applyTheme=()=>{document.documentElement.dataset.theme=ui.theme;const C=['#f2f1ec','#0a1228'];$$('meta[name=theme-color]').forEach((m,i)=>m.content=C[ui.theme==='auto'?i:+(ui.theme==='dark')])};
 
 /* sincronización: cola de cambios que sube cuando hay conexión */
 const pend=()=>outbox.reduce((n,o)=>n+(o.op==='bulk'?o.ids.length:1),0);
@@ -129,7 +129,7 @@ $('#createf').onsubmit=async e=>{e.preventDefault();const loc=lsGet('gf.local',n
   if(error)return toast('No se pudo crear: '+error.message);lsSet('gf.fam',data.id);startCloud(data);toast('Familia creada. Invitá a los demás desde el menú.')};
 $('#joinf').onsubmit=async e=>{e.preventDefault();const{data,error}=await sb.rpc('unirse_familia',{p_codigo:$('#fcode').value.trim()});
   if(error)return toast(/codigo_invalido/.test(error.message)?'Ese código no existe':'No se pudo unir: '+error.message);lsSet('gf.fam',data.id);startCloud(data);toast('Te uniste a '+data.nombre)};
-const logout=async()=>{if(chan)sb.removeChannel(chan);chan=null;await sb?.auth.signOut();mode='local';fam=null;movs={};lsSet('gf.modo',null);lsSet('gf.fam',null);closeDlg();gate('login')};
+const logout=async()=>{try{localStorage.removeItem(yoKey())}catch(e){}if(chan)sb.removeChannel(chan);chan=null;await sb?.auth.signOut();mode='local';fam=null;movs={};lsSet('gf.modo',null);lsSet('gf.fam',null);closeDlg();gate('login')};
 $('#logout1').onclick=logout;
 
 /* cálculos */
@@ -152,7 +152,7 @@ const daysIn=k=>{const[y,m]=k.split('-').map(Number);return new Date(y,m,0).getD
 const daysLeft=k=>{const t=today();if(k<t.slice(0,7))return 0;if(k>t.slice(0,7))return daysIn(k);return daysIn(k)-Number(t.slice(8))+1};
 
 /* render principal */
-const render=()=>{if(!month)month=today().slice(0,7);renderTop();renderHome();renderList();if(view==='v-budget')renderBudget();if(view==='v-rep')renderRep();maybeTour();afterRender()};
+const render=()=>{if(!month)month=today().slice(0,7);renderTop();renderHome();renderList();if(view==='v-budget')renderBudget();if(view==='v-rep')renderRep();maybeTour();maybeYo();afterRender()};
 let view='v-home',per='mes';
 const pk=()=>per==='año'?month.slice(0,4):month;
 const plab=()=>per==='año'?month.slice(0,4):mname(month);
@@ -402,7 +402,7 @@ const noteSugs=(tipo,cat)=>{const c={};for(const[,m]of all())if(m.tipo===tipo&&m
 const ensureCard=()=>{if(cfg.defGasto)return;let c=cfg.cuentas.find(a=>a.i==='card'||/tarjeta|cr[eé]dito/i.test(a.n));if(!c){c={id:'tarjeta',n:'Tarjeta de crédito',i:'card',c:'#64748b',mon:cfg.moneda,ini:0};cfg.cuentas.push(c)}cfg.defGasto=c.id;putCfg()};
 const openAdd=(tipo,pre={},id=null)=>{if(tipo==='gasto'&&!id)ensureCard();const accs=cfg.cuentas;const la=ui.acct||(tipo==='gasto'&&!id?cfg.defGasto:null)||lsGet('gf.lastAcc',null);const defAcc=accs.some(a=>a.id===la)?la:accs[0]?.id;const src=pre.cuenta||defAcc;
   F={tipo,id,ex:pre.monto?String(pre.monto).replace('.',','):'',categoria:pre.categoria||null,pick:!pre.categoria,cuenta:src,cuenta_destino:pre.cuenta_destino||accs.find(a=>a.id!==src)?.id||null,
-    quien:pre.quien||(cfg.miembros.includes(ui.lastMem)?ui.lastMem:cfg.miembros.length===1?cfg.miembros[0]:null),fecha:pre.fecha||today(),nota:pre.nota||'',md:pre.monto_destino?String(pre.monto_destino):'',fx:pre._fx||null,rep:false};
+    quien:pre.quien||(id?null:cfg.miembros.length===1?cfg.miembros[0]:getYo()||(getYo()===null&&cfg.miembros.includes(ui.lastMem)?ui.lastMem:null)),fecha:pre.fecha||today(),nota:pre.nota||'',md:pre.monto_destino?String(pre.monto_destino):'',fx:pre._fx||null,rep:false};
   stopClosing();const was=dlg.open;sheetTitle='';if(!dlg.open)dlg.showModal();dlg.classList.add('kpad');paintAdd();if(was)sheetSwap(1)};
 const paintAdd=()=>{const t=F.tipo,acc=accOf(F.cuenta),sym=acc.mon==='USD'?'US$':'$',cls=t==='gasto'?'out':t==='ingreso'?'in':'tr';
   const dlab2=F.fecha===today()?'Hoy':dlab(F.fecha).replace(/^\w/,c=>c.toUpperCase());
@@ -412,21 +412,20 @@ const paintAdd=()=>{const t=F.tipo,acc=accOf(F.cuenta),sym=acc.mon==='USD'?'US$'
   let mid='';
   if(t==='transferencia'){const diff=F.cuenta_destino&&accOf(F.cuenta).mon!==accOf(F.cuenta_destino).mon;
     mid=`<div class="trf">${sel('fa',accItems,F.cuenta,acc.n,accOf(F.cuenta).i,'Cuenta de origen')}<span class="arr">${icon('chevr')}</span>${sel('fb',accItems.filter(a=>a.id!==F.cuenta),F.cuenta_destino,accOf(F.cuenta_destino).n,accOf(F.cuenta_destino).i,'Cuenta de destino')}</div>${diff?`<input class="fld" id="fmd" inputmode="decimal" placeholder="Monto que llega (${accOf(F.cuenta_destino).mon==='USD'?'US$':'$'})" value="${esc(F.md)}">`:''}`}
-  else if(F.ask)mid=`<div class="lbl">${t==='gasto'?'¿Quién hizo el gasto?':'¿Quién lo recibió?'}</div><div class="pwho" id="pwho">${cfg.miembros.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
   else if(F.pick||!c)mid=`<div class="lbl">¿En qué categoría?</div><div class="cats pick" id="pcats">${cfg[t].map(x=>`<button type="button" class="cat" aria-pressed="${x.id===F.categoria}" data-c="${esc(x.id)}"><span class="dot" style="background:${x.c}">${icon(x.i)}</span><span class="n">${esc(x.n)}</span></button>`).join('')}</div><button type="button" class="lnk catedit" id="cated">${icon('tag')}Agregar o editar categorías</button>`;
   else{const sg=noteSugs(t,F.categoria).filter(s=>s!==F.nota);
     mid=`<button type="button" class="selcat" id="chg"><span class="dot" style="background:${c.c}">${icon(c.i)}</span><span class="tx"><b>${esc(c.n)}</b><small>Tocá para cambiar la categoría</small></span>${icon('chev','i')}</button>
      <input class="fld note" id="fnota" maxlength="140" placeholder="Nota (opcional): ej. supermercado" value="${esc(F.nota)}" aria-label="Nota">${sg.length?`<div class="sugs" id="sugs">${sg.map(s=>`<button type="button" class="chip">${esc(s)}</button>`).join('')}</div>`:''}`}
   $('#sheet').innerHTML=`<div class="shd ka"><div class="seg tseg" id="tseg">${[['gasto','Gasto'],['ingreso','Ingreso'],['transferencia','Transferir']].filter(([k])=>k!=='transferencia'||cfg.cuentas.length>1||t==='transferencia').map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${k===t}">${n}</button>`).join('')}</div>${F.id?`<button class="ib danger" id="fdel" aria-label="Borrar">${icon('trash')}</button>`:''}<button class="ib" id="sclose" aria-label="Cerrar">${icon('x')}</button></div>
    <div class="amtbox ${cls}"><span class="cur">${sym}</span><span class="amv" id="av">${esc(fmtTyped(F.ex))}</span>${/[+\-]/.test(F.ex.slice(1))?`<small class="ex">${esc(F.ex.replace(/\+/g,' + ').replace(/(.)-/g,'$1 − '))}</small>`:''}</div>
-   <div class="metas"><label class="mchip">${icon('cal')}<span>${esc(dlab2)}</span><input type="date" id="fdate" value="${esc(F.fecha)}" aria-label="Fecha"></label>${t!=='transferencia'&&cfg.cuentas.length>1?sel('facc',[...accItems,{id:'__edit',n:'Editar cuentas…'}],F.cuenta,acc.n,acc.i,'Cuenta'):''}${t!=='transferencia'&&!F.id&&!F.fx?`<button type="button" class="mchip${F.rep?' on':''}" id="frep" aria-pressed="${F.rep}">${icon('repeat')}<span>${F.rep?'Cada mes':'Repetir'}</span></button>`:''}${t!=='transferencia'&&cfg.miembros.length>1?sel('fwho',[{id:'',n:'¿Quién?'},...cfg.miembros.map(n=>({id:n,n}))],F.quien||'',F.quien||'¿Quién?','users','Persona'):''}</div>
+   <div class="metas"><label class="mchip">${icon('cal')}<span>${esc(dlab2)}</span><input type="date" id="fdate" value="${esc(F.fecha)}" aria-label="Fecha"></label>${t!=='transferencia'&&cfg.cuentas.length>1?sel('facc',[...accItems,{id:'__edit',n:'Editar cuentas…'}],F.cuenta,acc.n,acc.i,'Cuenta'):''}${t!=='transferencia'&&!F.id&&!F.fx?`<button type="button" class="mchip${F.rep?' on':''}" id="frep" aria-pressed="${F.rep}">${icon('repeat')}<span>${F.rep?'Cada mes':'Repetir'}</span></button>`:''}${t!=='transferencia'&&cfg.miembros.length>1?sel('fwho',[{id:'',n:'Sin indicar'},...cfg.miembros.map(n=>({id:n,n}))],F.quien||'',F.quien||'¿Quién?','users','Persona'):''}</div>
    <div class="mid">${mid}</div>
    <div class="kp" id="kp">${['1','2','3','⌫','4','5','6','+','7','8','9','−',',','0'].map(k=>`<button type="button" data-k="${k}" class="${/[⌫+−]/.test(k)?'op':''}"${k==='⌫'?' aria-label="Borrar número"':''}>${k}</button>`).join('')}<button type="button" class="ok ${cls}" id="fok">${icon('check')}<span>${F.id?'Guardar':'Listo'}</span></button></div>`;
   $('#sclose').onclick=closeDlg;
-  $('#tseg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.dataset.t===F.tipo)return;F.tipo=b.dataset.t;F.ask=false;if(F.tipo!=='transferencia'&&!cfg[F.tipo].some(x=>x.id===F.categoria)){F.categoria=null;F.pick=true}paintAdd()};
+  $('#tseg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.dataset.t===F.tipo)return;F.tipo=b.dataset.t;if(F.tipo!=='transferencia'&&!cfg[F.tipo].some(x=>x.id===F.categoria)){F.categoria=null;F.pick=true}paintAdd()};
   $('#kp').onpointerdown=()=>{const a=document.activeElement;if(a&&a.matches('input,textarea'))a.blur()};$('#kp').onclick=e=>{const b=e.target.closest('[data-k]');if(b)kpKey(b.dataset.k)};$('#fok').onclick=saveAdd;
   $('#fdate').onchange=e=>{F.fecha=e.target.value||today();paintAdd()};
-  if($('#facc'))$('#facc').onchange=e=>{if(e.target.value==='__edit'){dlg.classList.remove('kpad');return openAccounts()}F.cuenta=e.target.value;paintAdd()};if($('#cated'))$('#cated').onclick=()=>{dlg.classList.remove('kpad');openCats(F.tipo)};if($('#fwho'))$('#fwho').onchange=e=>{F.quien=e.target.value||null;F.ask=false;paintAdd()};if($('#pwho'))$('#pwho').onclick=e=>{const b=e.target.closest('[data-n]');if(b){F.quien=b.dataset.n;F.ask=false;saveAdd()}};
+  if($('#facc'))$('#facc').onchange=e=>{if(e.target.value==='__edit'){dlg.classList.remove('kpad');return openAccounts()}F.cuenta=e.target.value;paintAdd()};if($('#cated'))$('#cated').onclick=()=>{dlg.classList.remove('kpad');openCats(F.tipo)};if($('#fwho'))$('#fwho').onchange=e=>{F.quien=e.target.value||null;paintAdd()};
   if($('#fa'))$('#fa').onchange=e=>{F.cuenta=e.target.value;if(F.cuenta_destino===F.cuenta)F.cuenta_destino=cfg.cuentas.find(a=>a.id!==F.cuenta)?.id;paintAdd()};
   if($('#fb'))$('#fb').onchange=e=>{F.cuenta_destino=e.target.value;paintAdd()};if($('#fmd'))$('#fmd').oninput=e=>{F.md=e.target.value};
   if($('#pcats'))$('#pcats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){F.categoria=b.dataset.c;F.pick=false;paintAdd();sheetSwap(1)}};
@@ -446,7 +445,6 @@ const saveAdd=()=>{const raw=evalExpr(F.ex||'0');if(!F.ex){shake();toast('Escrib
   if(F.tipo==='transferencia'){if(!F.cuenta_destino||F.cuenta_destino===F.cuenta)return toast('Elegí la cuenta de destino');m.cuenta_destino=F.cuenta_destino;
     if(accOf(F.cuenta).mon!==accOf(F.cuenta_destino).mon){const m2=parseAmt(F.md);if(!m2)return toast('Escribí el monto que llega');m.monto_destino=m2}}
   else{if(!F.categoria){toast('Elegí una categoría');return}m.categoria=F.categoria}
-  if(F.tipo!=='transferencia'&&cfg.miembros.length>1&&!F.quien){F.ask=true;hideT();paintAdd();shake($('#pwho'));return}
   let id=F.id||F.fx||newId(),fj=null;
   if(F.rep&&!F.id&&!F.fx&&F.tipo!=='transferencia'){fj={id:newId(),tipo:F.tipo,cat:F.categoria,n:m.nota,monto,aviso:false,dia:+m.fecha.slice(8),cuenta:F.cuenta,alta:m.fecha,skip:[],on:true};cfg.fijos=[...(cfg.fijos||[]),fj];id=fxId(fj,m.fecha.slice(0,7));putCfg()}
   const prev=movs[id];m.creado=prev?.creado||new Date().toISOString();m.editado=prev?new Date().toISOString():null;
@@ -464,7 +462,7 @@ $('#acctb').onclick=()=>{const rows=[{id:'',n:'Todas las cuentas',i:'wallet'},..
 /* guía de primeros pasos */
 const TOUR=[['#hcats','Resumen y anotación rápida','Arriba ves la gráfica de gastos del mes y acá cada categoría con su porcentaje. Tocá cualquiera para anotar en 2 toques.'],['.hacts,#nav .acts','Gasto o ingreso','Tocá <b class="out">− Gasto</b> o <b class="in">+ Ingreso</b> para anotar con el teclado, eligiendo cuenta, fecha y nota.'],['.mbar','Cambiá de mes','Usá las flechas o deslizá la pantalla hacia los costados.'],['#nav [data-v=v-budget]','Ponete topes','En Presupuesto elegís cuánto gastar por categoría y ves cuánto te queda.'],['#menub','Todo lo demás','Categorías, cuentas, familia e <b>Importar de Monefy</b> están en el menú.']];
 let tourOn=false;const maybeTour=()=>{if(!authSettled||tourOn||lsGet('gf.tour',0)||document.body.classList.contains('gated')||dlg.open)return;tourOn=true;tourT=setTimeout(()=>tour(0),700)};
-const tour=i=>{$('#tour')?.remove();if(document.body.classList.contains('gated')||dlg.open){tourOn=false;return}if(i>=TOUR.length){lsSet('gf.tour',1);tourOn=false;return}const[sel,t,d]=TOUR[i],el=$$(sel).find(e=>e.getClientRects().length)||$(sel);if(!el||!el.getClientRects().length)return tour(i+1);
+const tour=i=>{$('#tour')?.remove();if(document.body.classList.contains('gated')||dlg.open){tourOn=false;return}if(i>=TOUR.length){lsSet('gf.tour',1);tourOn=false;maybeYo();return}const[sel,t,d]=TOUR[i],el=$$(sel).find(e=>e.getClientRects().length)||$(sel);if(!el||!el.getClientRects().length)return tour(i+1);
   if(view!=='v-home'&&i===0)show('v-home');const r=el.getBoundingClientRect(),pad=6,below=r.top+r.height/2<innerHeight/2;
   document.body.insertAdjacentHTML('beforeend',`<div class="tour" id="tour" role="dialog" aria-label="${esc(t)}"><div class="hole" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px"></div>
    <div class="bub" style="${below?`top:${Math.min(innerHeight-190,r.bottom+14)}px`:`bottom:${Math.min(innerHeight-190,innerHeight-r.top+14)}px`}"><small>${i+1} de ${TOUR.length}</small><b>${t}</b><p>${d}</p><div class="tb"><button class="link" id="tskip">Saltar</button><button class="btn" id="tnext">${i<TOUR.length-1?'Siguiente':'¡Empezar!'}</button></div></div></div>`);
@@ -508,15 +506,28 @@ const editAcc=i=>{const a=i>=0?{...cfg.cuentas[i]}:{id:null,n:'',i:'wallet',mon:
      if(i>=0)cfg.cuentas[i]=a;else cfg.cuentas.push(a);putCfg();openAccounts()};
    if(i>=0)$('#adel').onclick=()=>{if(cfg.cuentas.length<=1)return toast('Tiene que quedar al menos una');if(all().some(([,m])=>m.cuenta===a.id||m.cuenta_destino===a.id))return toast('Tiene movimientos: no se puede borrar');cfg.cuentas.splice(i,1);if(ui.acct===a.id)ui.acct=null;putCfg();openAccounts()}};paint()};
 
+/* Quién usa este teléfono: se guarda solo acá. null = no se sabe; '' = prefirió no indicarlo. */
+const yoKey=()=>'gf.yo.'+(fam?.id||'local');
+const getYo=()=>{const v=lsGet(yoKey(),null);return v&&!cfg.miembros.includes(v)?null:v};
+const setYo=n=>lsSet(yoKey(),n);
+const adivinaYo=()=>{const u=me?.user_metadata||{},pal=nrm(u.full_name||u.name).split(' '),mail=nrm(String(me?.email||'').split('@')[0]).replace(/ /g,'');
+  const c=cfg.miembros.filter(n=>{const p=nrm(n).split(' ')[0];return p.length>2&&(pal.includes(p)||(p.length>3&&mail.startsWith(p)))});return c.length===1?c[0]:null};
+const botonesYo=()=>`<div class="pwho" id="pwho">${cfg.miembros.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+let yoT;const maybeYo=()=>{clearTimeout(yoT);yoT=setTimeout(()=>{if(mode!=='cloud'||!me||!authSettled||cfg.miembros.length<2||getYo()!==null||tourOn||!lsGet('gf.tour',0)||dlg.open||document.body.classList.contains('gated'))return;
+  const g=adivinaYo();if(g){setYo(g);return toast('Este teléfono anota a nombre de '+g)}
+  setYo('');openSheet('¿Quién usa este teléfono?',`<p class="note" style="margin:0 0 14px">Queda marcado al anotar. Podés cambiarlo en cada gasto, o después en Familia.</p>${botonesYo()}<button type="button" class="link" id="yono" style="margin-top:10px">Prefiero no indicarlo</button>`);
+  $('#pwho').onclick=e=>{const b=e.target.closest('[data-n]');if(b){setYo(b.dataset.n);closeDlg();toast('Listo, '+b.dataset.n)}};$('#yono').onclick=closeDlg},900)};
 /* familia */
 const copyTxt=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('No se pudo copiar')}};
 const openFamily=()=>{openSheet('Familia',`${mode==='cloud'&&fam?`<div class="code"><span>Código para unirse a <b>${esc(fam.nombre||'tu familia')}</b></span><strong>${esc(fam.codigo?fam.codigo.replace(/^(.{5})(.{5})$/,'$1-$2'):'······')}</strong><button type="button" class="btn2" id="cpc">Copiar invitación</button></div><p class="note">Entraste como ${esc(me?.email||'')}. <button class="link" id="lo2">Salir</button></p>`
    :`<p class="note">Los datos están solo en este equipo.${hasCloud?' <button class="link" id="tocloud">Entrar con email para compartir con la familia</button>':''}</p>`}
-  <div class="lbl">¿Quién gasta? (aparece al anotar)</div><div>${cfg.miembros.map((n,i)=>`<div class="lrow"><span class="tx">${esc(n)}</span><button class="btn2" data-d="${i}" aria-label="Quitar ${esc(n)}">Quitar</button></div>`).join('')}</div>
-  <form id="mf" class="inline" style="margin-top:10px"><input class="fld" id="mn" maxlength="30" placeholder="Agregar persona" aria-label="Nombre"><button class="btn2">Agregar</button></form>`,openMenu);
+  <div class="lbl">Personas (indicar quién es opcional)</div><div>${cfg.miembros.map((n,i)=>`<div class="lrow"><span class="tx">${esc(n)}</span><button class="btn2" data-d="${i}" aria-label="Quitar ${esc(n)}">Quitar</button></div>`).join('')}</div>
+  ${cfg.miembros.length>1?`<div class="lbl">Este teléfono lo usa</div><div class="chips" id="yos">${[...cfg.miembros,''].map(n=>`<button type="button" class="chip" data-yo="${esc(n)}" aria-pressed="${(getYo()||'')===n}">${esc(n||'Sin indicar')}</button>`).join('')}</div>`:''}
+  <form id="mf" class="inline" style="margin-top:14px"><input class="fld" id="mn" maxlength="30" placeholder="Agregar persona" aria-label="Nombre"><button class="btn2">Agregar</button></form>`,openMenu);
   if($('#cpc'))$('#cpc').onclick=()=>copyTxt(`Unite a "${fam.nombre}" en Que Rinda: ${location.origin+location.pathname} · Código: ${fam.codigo.replace(/^(.{5})(.{5})$/,'$1-$2')}`,'Invitación copiada');
   if($('#lo2'))$('#lo2').onclick=logout;if($('#tocloud'))$('#tocloud').onclick=()=>{lsSet('gf.modo',null);closeDlg();gate('login')};
   $$('#sheet [data-d]').forEach(b=>b.onclick=()=>{if(cfg.miembros.length<=1)return toast('Tiene que quedar al menos una persona');cfg.miembros.splice(+b.dataset.d,1);putCfg();openFamily()});
+  if($('#yos'))$('#yos').onclick=e=>{const b=e.target.closest('[data-yo]');if(b){setYo(b.dataset.yo);openFamily()}};
   $('#mf').onsubmit=e=>{e.preventDefault();const v=$('#mn').value.trim().slice(0,30);if(!v)return;if(cfg.miembros.some(x=>x.toLowerCase()===v.toLowerCase()))return toast('Ya está');
     if(cfg.miembros.length===1&&cfg.miembros[0]==='Yo'&&!all().some(([,m])=>m.quien==='Yo'))cfg.miembros=[];cfg.miembros.push(v);putCfg();openFamily()}};
 
@@ -805,7 +816,7 @@ const editFijo=i=>{const t0=today(),src=i>=0?cfg.fijos[i]:null;
      $('#xdel').onclick=()=>{const L=(cfg.fijos||[]).filter((_,k)=>k!==i);cfg.fijos=L;putCfg();openFijos();toast('Borrado. Lo que ya se anotó queda.',()=>{cfg.fijos=[...(cfg.fijos||[]).slice(0,i),src,...(cfg.fijos||[]).slice(i)];putCfg();openFijos()})}}};
   paint()};
 /* arranque */
-Object.assign(ui,lsGet('gf.ui',{}));applyTheme();
+{const g=lsGet('gf.ui',{});if(!g.tv&&g.theme!=='dark')g.theme='light';/* antes «Automático» era lo de fábrica, no una elección */Object.assign(ui,g)}applyTheme();
 $$('#v-list .seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===ui.g));
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 let blocked=false;try{localStorage.setItem('gf.t','1')}catch(e){blocked=true}
