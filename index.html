@@ -19,7 +19,7 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
 <meta property="og:description" content="Planificá el mes, anotá los gastos entre todos y administrá bien lo que Dios nos confía.">
 <meta property="og:image" content="https://querinda.facundoluzardo.com/marca/compartir.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0d1b3e">
+<meta name="theme-color" content="#00d680">
 <meta name="apple-mobile-web-app-title" content="Que Rinda">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -27,67 +27,87 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="paginas.css">
+<link rel="stylesheet" href="portada.css">
 </head>
 <body>
 <header class="hero"><div class="w">
-  <div class="barra"><a class="marca" href="./?info"><img src="marca/logo-negativo.svg" alt="Que Rinda"></a><a href="app.html">Entrar</a></div>
-  <div class="in"><div class="tx">
-    <h1>Que la plata rinda.</h1>
-    <p>Una app gratuita para que toda la familia vea las mismas cuentas, planifique el mes y administre bien lo que Dios nos confía.</p>
-    <div class="bts"><a class="boton" href="app.html">Empezar gratis</a><a class="boton b2" href="#instalar">Cómo instalarla</a></div>
-    <small>No se descarga de una tienda. Podés probarla sin crear una cuenta.</small>
-  </div><div class="corte"><img class="tel" src="capturas/inicio.webp" width="640" height="1385" alt="Pantalla de inicio con el resumen de gastos del mes y los botones Gasto e Ingreso"></div></div>
+ <div class="top"><a href="./?info"><img src="marca/logo-tinta.svg" width="160" height="40" alt="Que Rinda"></a><nav aria-label="Principal"><a href="#familia">En familia</a><a href="#instalar">Instalarla</a><a href="app.html">Entrar</a></nav></div>
+ <div class="in"><div class="tx">
+   <h1>Que la plata rinda.</h1>
+   <p class="lead">La app gratuita para que toda la familia lleve las mismas cuentas y administre bien lo que Dios le confía.</p>
+   <div class="bts"><a class="bt" href="app.html">Empezar gratis</a><a class="ln" href="#instalar">Cómo instalarla</a></div>
+   <small>Podés probarla sin crear una cuenta.</small></div>
+  <div class="duo" role="group" aria-label="Demostración: tocá un gasto en un teléfono y aparece en los dos">
+   <p class="pis" aria-hidden="true">Tocá un gasto en un teléfono y miralo aparecer en el otro.</p>
+   <div class="fo" data-q="Ana"><header><i aria-hidden="true">A</i><span><span class="la">Teléfono de </span>Ana</span></header>
+     <div class="don"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><div>Gastos del mes<b></b></div></div>
+     <div class="ap"><button type="button" data-n="Súper" data-m="1280" data-c="0">Súper<span>$ 1.280</span></button><button type="button" data-n="Farmacia" data-m="640" data-c="4">Farmacia<span>$ 640</span></button></div>
+     <ul class="mv"></ul></div>
+   <div class="fo" data-q="Diego"><header><i aria-hidden="true">D</i><span><span class="la">Teléfono de </span>Diego</span></header>
+     <div class="don"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><div>Gastos del mes<b></b></div></div>
+     <div class="ap"><button type="button" data-n="Nafta" data-m="1500" data-c="3">Nafta<span>$ 1.500</span></button><button type="button" data-n="Feria" data-m="450" data-c="0">Feria<span>$ 450</span></button></div>
+     <ul class="mv"></ul></div>
+   <p class="vh" id="av" aria-live="polite"></p>
+  </div></div>
 </div></header>
 <main>
  <section class="fe"><div class="w">
   <blockquote><p>La tierra es del Señor y todo lo que hay en ella; el mundo y todos sus habitantes le pertenecen.</p><cite>Salmo 24:1</cite></blockquote>
-  <div class="med"><h2>Administrar también es adorar</h2>
+  <div class="med"><h2>Administrar también es adorar</h2><div>
    <p>El sueldo, la casa y la comida de cada día vienen de la mano de Dios, y él nos confía su cuidado. Por eso un presupuesto no es solo una cuenta: es una manera de reconocer de quién es todo.</p>
-   <p>Llevar los gastos al día no nos hace más aceptos delante de Dios. Eso ya lo hizo Cristo. Y porque fuimos recibidos por gracia, podemos mirar nuestros números sin culpa ni miedo, corregir lo que haga falta y dar con alegría.</p></div>
+   <p>Llevar los gastos al día no nos hace más aceptos delante de Dios. Eso ya lo hizo Cristo. Y porque fuimos recibidos por gracia, podemos mirar nuestros números sin culpa ni miedo, corregir lo que haga falta y dar con alegría.</p></div></div>
  </div></section>
 
- <section class="fam" id="familia"><div class="w"><div><h2>Toda la familia, las mismas cuentas</h2>
-   <p>Uno anota en el súper y el otro lo ve en su teléfono, al momento. Es gratis: no hay que pasar a un plan pago para compartir.</p>
-   <ol><li><b>Creá tu familia</b>La app te da un código de invitación.</li><li><b>Pasale el código a tu familia</b>Cada persona entra con su propia cuenta y lo escribe una sola vez.</li><li><b>Anoten desde cualquier teléfono</b>Todos ven qué se gastó, en qué y quién lo hizo, sea iPhone o Android.</li></ol></div>
-  <div class="par"><img class="tel" src="capturas/anotar.webp" width="640" height="1385" alt="Un teléfono anotando un gasto" loading="lazy"><img class="tel" src="capturas/movimientos.webp" width="640" height="1385" alt="Otro teléfono con la lista de gastos de la familia y el nombre de quien hizo cada uno" loading="lazy"></div>
+ <section class="fam" id="familia"><div class="w">
+  <h2>Compartir con tu familia no se paga</h2>
+  <p class="lead">Uno anota en el súper y el otro lo ve al momento en su teléfono, sea iPhone o Android. Sin plan pago.</p>
+  <ol class="pas">
+   <li><h3>Creá tu familia</h3><p>La app te da un código de invitación.</p><div class="di cod">Código para unirse<b>K7MPQ-4RT2X</b></div></li>
+   <li><h3>Mandá el código</h3><p>Cada persona entra con su cuenta y lo escribe una sola vez.</p><div class="di msj">Unite a «Familia de Ana» en Que Rinda: querinda.facundoluzardo.com. Código: <b>K7MPQ-4RT2X</b></div></li>
+   <li><h3>Anoten entre todos</h3><p>Todos ven qué se gastó, en qué y quién lo hizo.</p><div class="di lis"><div><span>Cuadernos<small>Hijos, Diego</small></span><b>$ 3.360</b></div><div><span>Farmacia<small>Salud, Ana</small></span><b>$ 1.800</b></div><div><span>Nafta<small>Coche, Diego</small></span><b>$ 6.070</b></div></div></li>
+  </ol></div></section>
+
+ <section class="mes"><div class="w"><div class="tx">
+   <h2>¿Cuánto podés gastar hoy?</h2>
+   <p class="lead">Ponés un tope para comida, facturas, salidas u ofrenda. La app reparte lo que queda entre los días que faltan.</p>
+   <div class="dias" role="img" aria-label="Un mes de 31 días: pasaron 21 y quedan 10"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i></div>
+   <div class="ley"><span>Ya gastaste $ 48.040</span><span>10 días de $ 796</span></div>
+   <blockquote><p>No comiences sin calcular el costo.</p><cite>Lucas 14:28</cite></blockquote></div>
+  <div class="im"><img class="tel" src="capturas/presupuesto.webp" width="640" height="1385" alt="Presupuesto del mes en la app, con lo que queda en cada categoría" loading="lazy"></div>
  </div></section>
 
- <section class="demo"><div class="w"><div class="dtx"><h2>Miralo funcionando</h2>
-   <p>Un gasto del súper, del bolsillo a la app: ponés el monto, elegís la categoría y ves cuánto te queda. El teclado suma por vos si juntás varios tickets.</p>
-   <button class="boton b3" id="vb" type="button" aria-controls="vid">Ver la demostración</button></div>
-  <video class="tel" id="vid" width="390" height="844" muted playsinline loop preload="none" poster="capturas/demo.webp" aria-label="Demostración: se anota un gasto de comida y se revisa el presupuesto del mes"><source src="capturas/demo.mp4" type="video/mp4"></video>
+ <section class="dem"><div class="w">
+  <div class="vi"><video class="tel" id="vid" width="600" height="1298" muted playsinline loop preload="none" poster="capturas/demo.webp" aria-label="Demostración: se anota un gasto de comida y se revisa el presupuesto del mes"><source src="capturas/demo.mp4" type="video/mp4"></video></div>
+  <div class="tx"><h2>Anotar un gasto lleva segundos</h2>
+   <p class="lead">Ponés el monto y elegís la categoría. El teclado también suma, por si juntás varios tickets.</p>
+   <button class="bt vb" id="vb" type="button" aria-controls="vid">Ver la demostración</button>
+   <dl><div><dt>Gastos fijos</dt><dd>El alquiler se anota solo. La luz te avisa para que pongas el monto.</dd></div>
+   <div><dt>Sin señal</dt><dd>Anotás igual y se sube cuando vuelve la conexión.</dd></div>
+   <div><dt>Pesos y dólares</dt><dd>Cada cuenta tiene su moneda.</dd></div>
+   <div><dt>Informes</dt><dd>Compará meses, años y categorías.</dd></div>
+   <div><dt>¿Venís de Monefy?</dt><dd>Importás tu archivo y seguís con tu historial.</dd></div>
+   <div><dt>Excel</dt><dd>Descargás todos tus movimientos cuando quieras.</dd></div></dl></div>
  </div></section>
 
- <div class="w">
-  <section class="paso"><div><h2>Planificá antes de gastar</h2><p>Ponele un tope a cada categoría: comida, facturas, salidas, ofrenda. La app te dice cuánto queda en cada una y cuánto es por día.</p>
-   <blockquote class="chico"><p>No comiences sin calcular el costo.</p><cite>Lucas 14:28</cite></blockquote></div><div class="im"><img class="tel" src="capturas/presupuesto.webp" width="640" height="1385" alt="Presupuesto del mes con lo que queda en cada categoría" loading="lazy"></div></section>
- </div>
-
- <section class="mas"><div class="w"><h2>También hace esto</h2><dl>
-  <div><dt>Gastos fijos</dt><dd>El alquiler o el sueldo se anotan solos. La luz te avisa para que pongas el monto.</dd></div>
-  <div><dt>Sin señal también</dt><dd>Anotás igual, y se sube cuando vuelve la conexión.</dd></div>
-  <div><dt>Pesos y dólares</dt><dd>Cada cuenta tiene su moneda, y podés transferir entre ellas.</dd></div>
-  <div><dt>Informes</dt><dd>Mirá en qué se fue la plata y compará meses y años.</dd></div>
-  <div><dt>¿Venís de Monefy?</dt><dd>Importás tu archivo y seguís con tu historial.</dd></div>
-  <div><dt>Excel cuando quieras</dt><dd>Descargás todos tus movimientos en una planilla.</dd></div>
- </dl></div></section>
-
- <section class="charla"><div class="w"><h2>Una charla en familia, una vez al mes</h2>
-  <p>La app muestra los números. Lo que hacen con ellos lo deciden ustedes. Estas preguntas ayudan a empezar:</p>
-  <ul><li>¿Por qué cosas de este mes le damos gracias a Dios?</li><li>¿En qué gastamos más de lo que pensábamos?</li><li>¿Qué queremos cambiar el mes que viene?</li><li>¿A quién podemos ayudar con lo que tenemos?</li></ul>
+ <section class="hel"><div class="w"><div class="tx"><h2>Una charla por mes</h2>
+   <p class="lead">La app muestra los números. Lo que hacen con ellos lo deciden ustedes. Pegá estas preguntas en la heladera y siéntense a conversar.</p>
+   <button class="bt" id="imp" type="button">Imprimir la hoja</button></div>
+  <div class="hoja"><h3>Para conversar en familia</h3><ul><li>¿Por qué cosas de este mes le damos gracias a Dios?</li><li>¿En qué gastamos más de lo que pensábamos?</li><li>¿Qué queremos cambiar el mes que viene?</li><li>¿A quién podemos ayudar con lo que tenemos?</li></ul></div>
  </div></section>
 
- <section class="inst" id="instalar"><div class="w"><h2>Ponela en tu celular</h2>
-  <p>Que Rinda se instala desde el navegador. Queda con su ícono, como cualquier app, y casi no ocupa espacio.</p>
-  <p id="pi" hidden><button class="boton b3" id="ins" type="button">Instalar Que Rinda</button></p>
-  <div class="tres">
-  <div id="i-and"><h3>Android, con Chrome</h3><ol><li>Abrí <b>querinda.facundoluzardo.com</b> en Chrome.</li><li>Tocá el menú <svg class="g" viewBox="0 0 24 24" role="img" aria-label="de tres puntos"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>, arriba a la derecha.</li><li>Elegí <b>Agregar a pantalla principal</b> o <b>Instalar app</b>.</li><li>Confirmá con <b>Instalar</b>.</li></ol></div>
-  <div id="i-ios"><h3>iPhone, con Safari</h3><ol><li>Abrí <b>querinda.facundoluzardo.com</b> en Safari.</li><li>Tocá <b>Compartir</b> <svg class="g l" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M7 10H5.5v11h13V10H17"/></svg>. Si no lo ves, está dentro del menú de tres puntos.</li><li>Bajá y elegí <b>Agregar a inicio</b>.</li><li>Confirmá con <b>Agregar</b>.</li></ol></div>
-  <div id="i-pc"><h3>Computadora</h3><ol><li>Abrí <b>querinda.facundoluzardo.com</b> en Chrome o Edge.</li><li>Tocá el ícono de instalar, a la derecha de la dirección.</li><li>También podés usarla en el navegador, sin instalarla.</li></ol></div>
- </div></div></section>
+ <section class="ins" id="instalar"><div class="w"><h2>Ponela en tu teléfono</h2>
+  <p class="lead">Se instala desde el navegador, sin pasar por una tienda de apps. Queda con su ícono, como cualquier otra.</p>
+  <p id="pi" hidden style="margin-top:28px"><button class="bt v" id="ins" type="button">Instalar Que Rinda ahora</button></p>
+  <div class="sel" role="tablist" aria-label="Elegí tu equipo"><button role="tab" id="t-and" aria-controls="p-and" aria-selected="true" type="button">Android</button><button role="tab" id="t-ios" aria-controls="p-ios" aria-selected="false" tabindex="-1" type="button">iPhone</button><button role="tab" id="t-pc" aria-controls="p-pc" aria-selected="false" tabindex="-1" type="button">Computadora</button></div>
+  <div class="pan" role="tabpanel" id="p-and" aria-labelledby="t-and"><ol><li><span>Abrí <b>querinda.facundoluzardo.com</b> en Chrome.</span></li><li><span>Tocá los <b>tres puntos</b>, arriba a la derecha.</span></li><li><span>Elegí <b>Agregar a pantalla principal</b> o <b>Instalar app</b>.</span></li><li><span>Confirmá con <b>Instalar</b>.</span></li></ol>
+   <div class="dib" aria-hidden="true"><div class="nav"><span>querinda.facundoluzardo.com</span><i class="aq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/></svg></i></div><div class="men"><div>Nueva pestaña</div><div>Favoritos</div><div class="aq">Agregar a pantalla principal</div><div>Compartir</div></div></div></div>
+  <div class="pan" role="tabpanel" id="p-ios" aria-labelledby="t-ios" hidden><ol><li><span>Abrí <b>querinda.facundoluzardo.com</b> en Safari.</span></li><li><span>Tocá <b>Compartir</b>, el cuadrado con la flecha. Si no lo ves, está en el menú de tres puntos.</span></li><li><span>Bajá y elegí <b>Agregar a inicio</b>.</span></li><li><span>Confirmá con <b>Agregar</b>.</span></li></ol>
+   <div class="dib" aria-hidden="true"><div class="men arr"><div>Copiar</div><div>Agregar a favoritos</div><div class="aq">Agregar a inicio</div></div><div class="nav"><span>querinda.facundoluzardo.com</span><i class="aq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M7 10H5.5v11h13V10H17"/></svg></i></div></div></div>
+  <div class="pan" role="tabpanel" id="p-pc" aria-labelledby="t-pc" hidden><ol><li><span>Abrí <b>querinda.facundoluzardo.com</b> en Chrome o Edge.</span></li><li><span>Tocá el <b>ícono de instalar</b>, a la derecha de la dirección.</span></li><li><span>También podés usarla en el navegador, sin instalarla.</span></li></ol>
+   <div class="dib" aria-hidden="true"><div class="nav"><span>querinda.facundoluzardo.com</span><i class="aq"><svg viewBox="0 0 24 24"><path d="M12 4v9M8.5 9.5 12 13l3.5-3.5M4 6v11h16V6M8 21h8"/></svg></i></div></div></div>
+ </div></section>
 
- <section class="preg"><div class="w"><h2>Antes de empezar</h2>
+ <section class="preg"><div class="w"><h2>Antes de empezar</h2><div class="li">
   <details><summary>¿Es gratis de verdad?</summary><p>Sí, también compartir con tu familia. No tiene versión paga, publicidad ni funciones bloqueadas.</p></details>
   <details><summary>¿Y si los dos anotamos a la vez, o sin señal?</summary><p>Cada gasto se guarda por separado, así que no se pisan. Sin señal queda en tu teléfono y se sube cuando vuelve la conexión.</p></details>
   <details><summary>¿Dónde se guardan mis datos?</summary><p>Si la usás sin cuenta, solo en tu teléfono. Si creás una cuenta, se guardan en la base de datos de Que Rinda, en Supabase, y se sincronizan entre los teléfonos de tu familia. No se guardan en tu Google Drive ni se conectan con tu banco.</p></details>
@@ -95,25 +115,18 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
   <details><summary>¿Para qué entro con Google?</summary><p>Para no tener que recordar otra contraseña. La app usa solo tu email: no accede a tu correo, tus contactos ni tus archivos. También podés entrar con un código que te llega por email.</p></details>
   <details><summary>¿Tengo que ser creyente para usarla?</summary><p>No. Es para cualquier persona o familia que quiera ordenar sus gastos.</p></details>
   <details><summary>¿Puedo borrar todo?</summary><p>Sí, desde Ajustes, dentro de la app. Antes podés descargar tus movimientos a Excel.</p></details>
- </div></section>
+ </div></div></section>
 
- <section class="apoyo" id="apoyar"><div class="w"><div><h2>¿Te sirve? Podés apoyarla</h2>
-  <p>Que Rinda es gratis y va a seguir siéndolo. Si querés dar una mano para mantenerla y mejorarla, hacelo con el monto que quieras. No cambia nada en tu cuenta.</p></div>
-  <div class="bts"><a class="boton" href="https://link.mercadopago.com.uy/facundoluzardo" target="_blank" rel="noopener">Donar con Mercado Pago</a><a class="boton b4" href="https://www.paypal.com/paypalme/facundoluz" target="_blank" rel="noopener">Donar con PayPal</a></div>
+ <section class="apo" id="apoyar"><div class="w"><div class="tx"><h2>Es gratis, y así va a seguir</h2>
+  <p class="lead">Si te sirve y querés ayudar a mantenerla, podés donar el monto que quieras. No cambia nada en tu cuenta.</p></div>
+  <div class="bts"><a class="bt" href="https://link.mercadopago.com.uy/facundoluzardo" target="_blank" rel="noopener">Donar con Mercado Pago</a><a class="bt" href="https://www.paypal.com/paypalme/facundoluz" target="_blank" rel="noopener">Donar con PayPal</a></div>
  </div></section>
 
  <section class="fin"><div class="w"><blockquote><p>Así que, sea que coman o beban o cualquier otra cosa que hagan, háganlo todo para la gloria de Dios.</p><cite>1 Corintios 10:31</cite></blockquote>
-  <a class="boton" href="app.html">Empezar gratis</a></div></section>
+  <a class="bt v" href="app.html">Empezar gratis</a>
+  <footer><img src="marca/logo-negativo.svg" width="144" height="36" alt="Que Rinda"><span>Hecha en Uruguay por <a href="https://facundoluzardo.com/">Facundo Luzardo</a></span><a href="https://tienda.facundoluzardo.com/">Libros y herramientas</a><a href="privacidad.html">Privacidad</a>
+  <small>Versículos tomados de la Santa Biblia, Nueva Traducción Viviente, © Tyndale House Foundation, 2010. Todos los derechos reservados.</small></footer></div></section>
 </main>
-<footer><div class="w"><span>Hecha en Uruguay por <a href="https://facundoluzardo.com/">Facundo Luzardo</a></span><span><a href="https://tienda.facundoluzardo.com/">Libros y herramientas</a> · <a href="privacidad.html">Privacidad</a></span>
-<small>Versículos tomados de la Santa Biblia, Nueva Traducción Viviente, © Tyndale House Foundation, 2010. Todos los derechos reservados.</small></div></footer>
-<script>
-(function(){var $=function(i){return document.getElementById(i)},v=$('vid'),b=$('vb'),t=function(){b.textContent=v.paused?'Ver la demostración':'Pausar'};
-b.onclick=function(){v.paused?v.play():v.pause()};v.onplay=v.onpause=t;
-if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();v.play().catch(function(){})}},{threshold:.5});o.observe(v)}
-var u=navigator.userAgent,d=$('i-ios');if(/iPhone|iPad/.test(u))d.parentNode.prepend(d);
-var p;addEventListener('beforeinstallprompt',function(e){e.preventDefault();p=e;$('pi').hidden=false});
-$('ins').onclick=function(){if(p){p.prompt();p=null;$('pi').hidden=true}}})()
-</script>
+<script src="portada.js"></script>
 </body>
 </html>
