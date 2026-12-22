@@ -34,7 +34,7 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
   <div class="barra"><a class="marca" href="./?info"><img src="marca/logo-negativo.svg" alt="Que Rinda"></a><a href="app.html">Entrar</a></div>
   <div class="in"><div class="tx">
     <h1>Que la plata rinda.</h1>
-    <p>Una app gratuita para planificar el mes en familia, anotar los gastos de la casa y administrar bien lo que Dios nos confía.</p>
+    <p>Una app gratuita para que toda la familia vea las mismas cuentas, planifique el mes y administre bien lo que Dios nos confía.</p>
     <div class="bts"><a class="boton" href="app.html">Empezar gratis</a><a class="boton b2" href="#instalar">Cómo instalarla</a></div>
     <small>No se descarga de una tienda. Podés probarla sin crear una cuenta.</small>
   </div><div class="corte"><img class="tel" src="capturas/inicio.webp" width="640" height="1385" alt="Pantalla de inicio con el resumen de gastos del mes y los botones Gasto e Ingreso"></div></div>
@@ -47,8 +47,14 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
    <p>Llevar los gastos al día no nos hace más aceptos delante de Dios. Eso ya lo hizo Cristo. Y porque fuimos recibidos por gracia, podemos mirar nuestros números sin culpa ni miedo, corregir lo que haga falta y dar con alegría.</p></div>
  </div></section>
 
+ <section class="fam" id="familia"><div class="w"><div><h2>Toda la familia, las mismas cuentas</h2>
+   <p>Uno anota en el súper y el otro lo ve en su teléfono, al momento. Es gratis: no hay que pasar a un plan pago para compartir.</p>
+   <ol><li><b>Creá tu familia</b>La app te da un código de invitación.</li><li><b>Pasale el código a tu familia</b>Cada persona entra con su propia cuenta y lo escribe una sola vez.</li><li><b>Anoten desde cualquier teléfono</b>Todos ven qué se gastó, en qué y quién lo hizo, sea iPhone o Android.</li></ol></div>
+  <div class="par"><img class="tel" src="capturas/anotar.webp" width="640" height="1385" alt="Un teléfono anotando un gasto" loading="lazy"><img class="tel" src="capturas/movimientos.webp" width="640" height="1385" alt="Otro teléfono con la lista de gastos de la familia y el nombre de quien hizo cada uno" loading="lazy"></div>
+ </div></section>
+
  <section class="demo"><div class="w"><div class="dtx"><h2>Miralo funcionando</h2>
-   <p>Un gasto del súper, del bolsillo a la app: ponés el monto, elegís la categoría y ves cuánto te queda.</p>
+   <p>Un gasto del súper, del bolsillo a la app: ponés el monto, elegís la categoría y ves cuánto te queda. El teclado suma por vos si juntás varios tickets.</p>
    <button class="boton b3" id="vb" type="button" aria-controls="vid">Ver la demostración</button></div>
   <video class="tel" id="vid" width="390" height="844" muted playsinline loop preload="none" poster="capturas/demo.webp" aria-label="Demostración: se anota un gasto de comida y se revisa el presupuesto del mes"><source src="capturas/demo.mp4" type="video/mp4"></video>
  </div></section>
@@ -56,8 +62,6 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
  <div class="w">
   <section class="paso"><div><h2>Planificá antes de gastar</h2><p>Ponele un tope a cada categoría: comida, facturas, salidas, ofrenda. La app te dice cuánto queda en cada una y cuánto es por día.</p>
    <blockquote class="chico"><p>No comiences sin calcular el costo.</p><cite>Lucas 14:28</cite></blockquote></div><div class="im"><img class="tel" src="capturas/presupuesto.webp" width="640" height="1385" alt="Presupuesto del mes con lo que queda en cada categoría" loading="lazy"></div></section>
-  <section class="paso inv"><div><h2>Anotá en el momento</h2><p>En la caja del súper o en la feria, son unos segundos. El teclado es grande y suma por vos si juntás varios tickets.</p></div><div class="im"><img class="tel" src="capturas/anotar.webp" width="640" height="1385" alt="Pantalla para anotar un gasto, con categorías y teclado numérico" loading="lazy"></div></section>
-  <section class="paso"><div><h2>Háganlo juntos</h2><p>Invitás con un código y cada uno anota desde su teléfono. Todos ven lo mismo: qué se gastó, en qué y quién lo anotó. Así la plata se conversa con los números a la vista.</p></div><div class="im"><img class="tel" src="capturas/movimientos.webp" width="640" height="1385" alt="Lista de movimientos por día, con el nombre de quien hizo cada gasto" loading="lazy"></div></section>
  </div>
 
  <section class="mas"><div class="w"><h2>También hace esto</h2><dl>
@@ -84,7 +88,8 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
  </div></div></section>
 
  <section class="preg"><div class="w"><h2>Antes de empezar</h2>
-  <details><summary>¿Es gratis de verdad?</summary><p>Sí. No tiene versión paga, publicidad ni funciones bloqueadas.</p></details>
+  <details><summary>¿Es gratis de verdad?</summary><p>Sí, también compartir con tu familia. No tiene versión paga, publicidad ni funciones bloqueadas.</p></details>
+  <details><summary>¿Y si los dos anotamos a la vez, o sin señal?</summary><p>Cada gasto se guarda por separado, así que no se pisan. Sin señal queda en tu teléfono y se sube cuando vuelve la conexión.</p></details>
   <details><summary>¿Dónde se guardan mis datos?</summary><p>Si la usás sin cuenta, solo en tu teléfono. Si creás una cuenta, se guardan en la base de datos de Que Rinda, en Supabase, y se sincronizan entre los teléfonos de tu familia. No se guardan en tu Google Drive ni se conectan con tu banco.</p></details>
   <details><summary>¿Quién puede ver mis gastos?</summary><p>Las personas que se unan a tu familia con el código de invitación. Quien administra la app tiene acceso técnico a la base de datos para mantenerla. No vendemos ni compartimos tus datos. <a href="privacidad.html">Leé la política de privacidad</a>.</p></details>
   <details><summary>¿Para qué entro con Google?</summary><p>Para no tener que recordar otra contraseña. La app usa solo tu email: no accede a tu correo, tus contactos ni tus archivos. También podés entrar con un código que te llega por email.</p></details>
@@ -94,7 +99,7 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
 
  <section class="apoyo" id="apoyar"><div class="w"><div><h2>¿Te sirve? Podés apoyarla</h2>
   <p>Que Rinda es gratis y va a seguir siéndolo. Si querés dar una mano para mantenerla y mejorarla, hacelo con el monto que quieras. No cambia nada en tu cuenta.</p></div>
-  <div class="bts"><a class="boton" href="https://link.mercadopago.com.uy/facundoluzardo" target="_blank" rel="noopener">Donar con Mercado Pago</a><!-- PayPal: agregar acá el enlace cuando esté --></div>
+  <div class="bts"><a class="boton" href="https://link.mercadopago.com.uy/facundoluzardo" target="_blank" rel="noopener">Donar con Mercado Pago</a><a class="boton b4" href="https://www.paypal.com/paypalme/facundoluz" target="_blank" rel="noopener">Donar con PayPal</a></div>
  </div></section>
 
  <section class="fin"><div class="w"><blockquote><p>Así que, sea que coman o beban o cualquier otra cosa que hagan, háganlo todo para la gloria de Dios.</p><cite>1 Corintios 10:31</cite></blockquote>

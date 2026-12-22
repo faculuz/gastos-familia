@@ -51,6 +51,11 @@ blockquote{margin:0}cite{display:block;font-style:normal;font-weight:700;font-si
 .fe{padding:96px 0}.fe .w{display:grid;grid-template-columns:1.1fr 1fr;gap:72px;align-items:start}
 .fe blockquote p{font:600 clamp(28px,3.9vw,44px)/1.16 Outfit,sans-serif;letter-spacing:-.02em}
 .med h2{font-size:26px;font-weight:600}.med p{margin-top:16px;color:var(--mut)}
+.fam{background:var(--sf);border-top:1px solid var(--line);padding:84px 0}.fam .w{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.fam h2{font-size:clamp(31px,4.6vw,48px);font-weight:600}.fam .w>div>p{margin-top:16px;color:var(--mut);font-size:19px;max-width:30em}
+.fam ol{list-style:none;padding:0;margin:28px 0 0}.fam li{border-top:1px solid var(--line);padding:16px 0;color:var(--mut)}.fam li b{display:block;color:var(--ink)}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.par .tel{border-width:5px;border-radius:24px;border-color:light-dark(#dcd9cf,#24335c)}.par .tel+.tel{margin-top:56px}
+.boton.b4{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 .demo{background:var(--brand);color:#fff;padding:80px 0}.demo .w{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
 .demo h2{font-size:clamp(29px,4vw,42px);font-weight:600}.demo p{color:#c9d0e4;margin:16px 0 28px;max-width:30em}.demo .boton{background:#00d680;color:#0d1b3e}
 .demo video{max-width:300px;margin-inline:auto}
@@ -77,5 +82,5 @@ footer small{flex-basis:100%;font-size:13.5px}
  .hero .in{grid-template-columns:1fr;gap:0;padding-top:24px}.hero .tx{padding-bottom:44px}
  .hero .corte{height:400px;max-width:290px}
  .paso{grid-template-columns:1fr;gap:36px;padding:60px 0}.paso.inv .im{order:0}
- .mas dl,.charla ul,.inst .tres,.fe .w,.demo .w,.apoyo .w{grid-template-columns:1fr}.fe .w{gap:40px}.demo .w{gap:36px}.mas,.inst,.fe,.demo,.charla,.preg,.apoyo,.fin{padding:60px 0}}
+ .mas dl,.charla ul,.inst .tres,.fe .w,.fam .w,.demo .w,.apoyo .w{grid-template-columns:1fr}.fe .w{gap:40px}.demo .w{gap:36px}.mas,.inst,.fe,.fam,.demo,.charla,.preg,.apoyo,.fin{padding:60px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
