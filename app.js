@@ -86,7 +86,7 @@ const listen=()=>{if(chan)sb.removeChannel(chan);
 /* entrada */
 let tourT=null;
 const cancelTour=()=>{clearTimeout(tourT);$('#tour')?.remove();tourOn=false};
-const gate=step=>{if(step){cancelTour();unsplash()}$('#gate').hidden=!step;document.body.classList.toggle('gated',!!step);$('#g-login').hidden=step!=='login';$('#g-fam').hidden=step!=='fam'};
+const gate=step=>{if(step){cancelTour();unsplash()}$('#gate').hidden=!step;document.body.classList.toggle('gated',!!step);$('#g-login').hidden=step!=='login';$('#g-fam').hidden=step!=='fam';if(step==='login')checkGoogle()};
 const checkShortcut=()=>{const p=new URLSearchParams(location.search);if(p.get('v')==='anotar'&&!document.body.classList.contains('gated')){history.replaceState(null,'',location.pathname);setTimeout(()=>openAdd('gasto'),120)}};
 const startLocal=(settled=true)=>{mode='local';fam=null;if(settled)authSettled=true;restore();gate(null);render();statusTxt();if(settled){checkShortcut();runFijos()}};
 const startCloud=f=>{mode='cloud';fam={id:f.id};authSettled=true;restore();applyFam(f);
@@ -99,7 +99,14 @@ const afterLogin=async()=>{try{const{data,error}=await sb.from('familia_usuarios
 $('#loginf').onsubmit=async e=>{e.preventDefault();const email=$('#email').value.trim();if(!email)return;const b=$('#loginf .btn');b.disabled=true;
   const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});b.disabled=false;
   if(error){toast(/rate|seconds/i.test(error.message)?'Esperá un minuto y probá de nuevo':'No se pudo enviar: '+error.message);return}
-  $('#g-sent').hidden=false;toast('Enlace enviado a '+email)};
+  $('#g-sent').hidden=false;toast('Código enviado a '+email)};
+/* el botón de Google aparece solo cuando está activado en Supabase */
+const checkGoogle=async()=>{try{const r=await fetch(CFG.supabaseUrl+'/auth/v1/settings',{headers:{apikey:CFG.supabaseKey}});if(!(await r.json()).external?.google)return;
+  $('#g-goo').hidden=false;$('.gbox').classList.add('cg');$('#g-tx').textContent='Entrá para compartir los gastos con tu familia.'}catch(e){}};
+$('#goo').onclick=async()=>{const b=$('#goo');b.disabled=true;
+  const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
+  if(error){b.disabled=false;toast('No se pudo abrir Google. Probá con tu email.')}};
+addEventListener('pageshow',()=>{$('#goo').disabled=false});
 $('#otpf').onsubmit=async e=>{e.preventDefault();const{error}=await sb.auth.verifyOtp({email:$('#email').value.trim(),token:$('#otp').value.trim(),type:'email'});if(error)toast('Código incorrecto o vencido')};
 $('#local').onclick=()=>{lsSet('gf.modo','local');startLocal(true)};
 $('#createf').onsubmit=async e=>{e.preventDefault();const loc=lsGet('gf.local',null);
@@ -793,5 +800,5 @@ else{sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{pers
   let started=false;
   sb.auth.onAuthStateChange((ev,session)=>{me=session?.user||null;if(ev==='SIGNED_OUT'){started=false;return}
     if(me&&!started){started=true;if(/[?&]code=|access_token/.test(location.href))history.replaceState(null,'',location.pathname);setTimeout(afterLogin,0)}
-    else if(!me&&ev==='INITIAL_SESSION'){authSettled=true;gate('login')}})}
+    else if(!me&&ev==='INITIAL_SESSION'){authSettled=true;gate('login');if(/[?&#]error=/.test(location.href)){history.replaceState(null,'',location.pathname);toast('No se pudo entrar. Probá de nuevo.')}}})}
 }
