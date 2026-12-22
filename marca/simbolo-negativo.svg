@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 60 1080 952" role="img" aria-label="Que Rinda"><title>Que Rinda</title><defs>
+<linearGradient id="qa" gradientUnits="userSpaceOnUse" x1="190" y1="790" x2="640" y2="300"><stop offset="0" stop-color="#1C6A78"/><stop offset=".3" stop-color="#17907C"/><stop offset=".78" stop-color="#00D680"/></linearGradient>
+<linearGradient id="qb" gradientUnits="userSpaceOnUse" x1="700" y1="190" x2="800" y2="690"><stop offset="0" stop-color="#9BD86C"/><stop offset=".5" stop-color="#55CB6B"/><stop offset="1" stop-color="#55CB6B" stop-opacity="0"/></linearGradient>
+<linearGradient id="qc" gradientUnits="userSpaceOnUse" x1="860" y1="420" x2="850" y2="690"><stop offset="0" stop-color="#A3D45C"/><stop offset="1" stop-color="#A3D45C" stop-opacity="0"/></linearGradient>
+<linearGradient id="qd" gradientUnits="userSpaceOnUse" x1="332" y1="0" x2="900" y2="0"><stop offset="0" stop-color="#18A081"/><stop offset=".33" stop-color="#3CC573"/><stop offset=".62" stop-color="#8FC44F"/><stop offset="1" stop-color="#FFB000"/></linearGradient>
+<linearGradient id="qe" gradientUnits="userSpaceOnUse" x1="850" y1="390" x2="1075" y2="130"><stop offset="0" stop-color="#4CC76A"/><stop offset=".55" stop-color="#A9BE3E"/><stop offset="1" stop-color="#FFB000"/></linearGradient>
+</defs>
+<path fill="url(#qa)" fill-rule="evenodd" d="M488 178a407 407 0 1 0 0 814a407 407 0 1 0 0-814ZM488 317a268 268 0 1 1 0 536a268 268 0 1 1 0-536Z"/>
+<path fill="url(#qb)" d="M488 178A407 407 0 0 1 838 793L718 720A268 268 0 0 0 756 585C764 380 660 196 488 178Z"/>
+<path fill="url(#qc)" d="M858 418A407 407 0 0 1 860 750L832 690C832 590 838 500 858 418Z"/>
+<path fill="url(#qe)" d="M832 372C818 180 930 68 1114 80C1130 240 1060 376 902 386C912 310 955 236 1025 180C930 226 866 310 857 424Z"/>
+<path fill="url(#qd)" d="M332 648C380 613 433 595 488 595C580 595 652 645 722 712C760 748 788 778 825 806C872 840 922 857 980 857V992C885 992 805 963 735 905C700 876 670 841 635 808C590 765 545 725 488 725C458 725 430 734 407 752Z"/></svg>

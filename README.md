@@ -7,3 +7,4 @@ App web instalable (PWA) para anotar gastos e ingresos de la familia, con cuenta
 - Se publica con GitHub Pages desde la rama `main`.
 - `conoce.html` es la página de presentación y `privacidad.html` la política de privacidad; las dos usan `paginas.css`.
 - El borrado de cuenta necesita la función `eliminar_cuenta()` de `supabase/migrations/`: aplicarla antes de publicar.
+- `marca.html` es el manual de marca; los logos están en `marca/`.
