@@ -19,6 +19,7 @@ export function paradas(): () => void {
   let fuerza = 0;
   let pico = 0;
   let llegada = 0;
+  let cuadro = 0;
   let junta = 0;
   let previo = window.scrollY;
   let rumbo = 0;
@@ -37,8 +38,8 @@ export function paradas(): () => void {
       const ms = Number(el.dataset.parada) || 850;
       if (!b.height) continue;
       pone(y, ms);
-      /* si la escena no entra entera, tiene otra parada que muestra el final */
-      if (b.height - alto() > 40) pone(y + b.height - alto(), ms);
+      /* si a la escena le falta bastante para entrar entera, tiene otra parada que muestra el final */
+      if (b.height > alto() * 1.18) pone(y + b.height - alto(), ms);
     }
     if (libre) pone(libre.getBoundingClientRect().top + window.scrollY, 850);
     fin = puntos[puntos.length - 1]!.y;
@@ -51,8 +52,12 @@ export function paradas(): () => void {
     /* de vuelta, el mismo tramo tarda lo mismo */
     const ms = calma ? 0 : p.y < desde ? (puntos[i + 1] ?? p).ms : p.ms;
     let t0 = 0;
+    let antes = 0;
+    cuadro = 0;
     const paso = (n: number) => {
       t0 ||= n;
+      if (antes && n - antes > 34) cuadro = Math.max(cuadro, n - antes);
+      antes = n;
       const k = ms ? Math.min(1, (n - t0) / ms) : 1;
       const f = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
       window.scrollTo({ top: desde + (p.y - desde) * f, behavior: "instant" });
@@ -76,7 +81,8 @@ export function paradas(): () => void {
     const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? alto() : 1);
     const ahora = e.timeStamp;
     const pasaron = ahora - ultima;
-    const corte = pasaron > 160;
+    /* en un equipo lento los avisos llegan espaciados: ahí se espera más para creer que hubo una pausa */
+    const corte = pasaron > 160 + Math.min(500, cuadro * 2);
     /* El trackpad sigue mandando impulso después de soltarlo, y eso no es otro gesto: el ritmo solo baja.
        Si vuelve a subir, o son dientes parejos de una ruedita, sí. */
     const ritmo = Math.abs(d) / Math.max(12, pasaron);
