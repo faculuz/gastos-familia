@@ -170,5 +170,7 @@ footer img{height:36px;width:auto;margin-right:auto}footer a{padding:8px 0}foote
  .top nav{gap:20px}.top nav a:first-child{display:none}}
 @media(max-width:660px){.duo{width:100%}.es{height:520px;margin-inline:-14px;perspective:1300px}.tl .ph{--s:.52}.tl.a{left:-4px}.tl.d{right:-4px;top:56px}.tl.uso{transform:translateX(var(--cx,0)) translateZ(330px)}.tl.d{--cx:-62px}.tl.a{--cx:62px}
  .hero .bts{flex-direction:column;align-items:stretch;gap:4px}.hero .bts .ln{text-align:center}.pl{--l:38px;gap:6px}.pl i b{font-size:15px}.cal{height:380px}.pl i b{transform:translateZ(140px)}.pl i u{height:140px}.pl i s{width:140px}.dem dl{grid-template-columns:1fr}.dib{padding:18px;border-radius:26px}}
+/* un gesto, una parada: ver fuente/paradas.ts */
+@media(hover:none){html.paradas{scroll-snap-type:y mandatory}html.paradas [data-parada],html.paradas [data-libre]{scroll-snap-align:start;scroll-snap-stop:always}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-@media print{body>*:not(main),main>*:not(.hel),.hel .tx{display:none!important}.hel{background:#fff;padding:0}.hel .w{display:block;width:auto}.hoja{transform:none;box-shadow:none;margin:0}.hoja::before{display:none}.hoja h3{font-size:30px}.hoja li{font-size:44px;padding:44px 0}}
+@media print{body>*:not(main),main>*:not(.lib),.lib>*:not(.hel),.hel .tx{display:none!important}.hel{background:#fff;padding:0}.hel .w{display:block;width:auto}.hoja{transform:none;box-shadow:none;margin:0}.hoja::before{display:none}.hoja h3{font-size:30px}.hoja li{font-size:44px;padding:44px 0}}

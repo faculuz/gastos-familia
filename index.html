@@ -30,7 +30,7 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
 <link rel="stylesheet" href="portada.css">
 </head>
 <body>
-<header class="hero"><canvas id="cm" aria-hidden="true"></canvas><div class="w">
+<header class="hero" data-parada="850"><canvas id="cm" aria-hidden="true"></canvas><div class="w">
  <div class="top"><a href="./?info"><img src="marca/logo-tinta.svg" width="160" height="40" alt="Que Rinda"></a><nav aria-label="Principal"><a href="#familia">En familia</a><a href="#instalar">Instalarla</a><a href="app.html">Entrar</a></nav></div>
  <div class="in"><div class="tx">
    <h1>Que la plata rinda.</h1>
@@ -45,7 +45,7 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
   </div></div>
 </div></header>
 <main>
- <section class="fe"><canvas id="cp" aria-hidden="true"></canvas><div class="w">
+ <section class="fe" data-parada="900"><canvas id="cp" aria-hidden="true"></canvas><div class="w">
   <blockquote><p>La tierra es del Señor y todo lo que hay en ella; el mundo y todos sus habitantes le pertenecen.</p><cite>Salmo 24:1</cite></blockquote>
   <div class="med"><h2>Administrar también es adorar</h2><div>
    <p>El sueldo, la casa y la comida de cada día vienen de la mano de Dios, y él nos confía su cuidado. Por eso un presupuesto no es solo una cuenta: es una manera de reconocer de quién es todo.</p>
@@ -53,12 +53,13 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
  </div></section>
 
  <section class="rec" id="rec" aria-label="Recorrido por la app"><div class="w"><div class="esc" aria-hidden="true"><div class="gi" id="gi"><div class="ph" data-tel><div class="pt"><img src="capturas/anotar.webp" width="780" height="1688" alt="" loading="lazy"><img src="capturas/movimientos.webp" width="780" height="1688" alt="" loading="lazy"><img src="capturas/presupuesto.webp" width="780" height="1688" alt="" loading="lazy"><img src="capturas/informes.webp" width="780" height="1688" alt="" loading="lazy"></div></div></div></div>
-  <div class="ps"><article><h2>Anotar un gasto lleva segundos</h2><p class="lead">Ponés el monto, elegís la categoría y listo. El teclado también suma, por si juntás varios tickets.</p><div class="ph" data-tel><div class="pt"><img src="capturas/anotar.webp" width="780" height="1688" alt="Pantalla para anotar un gasto de $ 1.280" loading="lazy"></div></div></article>
-<article><h2>Cada gasto, a la vista</h2><p class="lead">Qué fue, cuánto y quién lo hizo. Buscás “farmacia” y aparecen todas.</p><div class="ph" data-tel><div class="pt"><img src="capturas/movimientos.webp" width="780" height="1688" alt="Lista de movimientos del mes, día por día" loading="lazy"></div></div></article>
-<article><h2>Te avisa antes de que te pases</h2><p class="lead">Un tope para la comida, otro para las salidas. De un vistazo sabés cuál viene bien y cuál hay que aflojar.</p><div class="ph" data-tel><div class="pt"><img src="capturas/presupuesto.webp" width="780" height="1688" alt="Presupuesto del mes por categoría" loading="lazy"></div></div></article>
-<article><h2>El mes se entiende solo</h2><p class="lead">Cuánto entró, cuánto salió y qué cambió. Comparás meses, años y categorías.</p><div class="ph" data-tel><div class="pt"><img src="capturas/informes.webp" width="780" height="1688" alt="Informes con ingresos y gastos de los últimos seis meses" loading="lazy"></div></div></article>
+  <div class="ps"><article data-parada="1000"><h2>Anotar un gasto lleva segundos</h2><p class="lead">Ponés el monto, elegís la categoría y listo. El teclado también suma, por si juntás varios tickets.</p><div class="ph" data-tel><div class="pt"><img src="capturas/anotar.webp" width="780" height="1688" alt="Pantalla para anotar un gasto de $ 1.280" loading="lazy"></div></div></article>
+<article data-parada="1000"><h2>Cada gasto, a la vista</h2><p class="lead">Qué fue, cuánto y quién lo hizo. Buscás “farmacia” y aparecen todas.</p><div class="ph" data-tel><div class="pt"><img src="capturas/movimientos.webp" width="780" height="1688" alt="Lista de movimientos del mes, día por día" loading="lazy"></div></div></article>
+<article data-parada="1000"><h2>Te avisa antes de que te pases</h2><p class="lead">Un tope para la comida, otro para las salidas. De un vistazo sabés cuál viene bien y cuál hay que aflojar.</p><div class="ph" data-tel><div class="pt"><img src="capturas/presupuesto.webp" width="780" height="1688" alt="Presupuesto del mes por categoría" loading="lazy"></div></div></article>
+<article data-parada="1000"><h2>El mes se entiende solo</h2><p class="lead">Cuánto entró, cuánto salió y qué cambió. Comparás meses, años y categorías.</p><div class="ph" data-tel><div class="pt"><img src="capturas/informes.webp" width="780" height="1688" alt="Informes con ingresos y gastos de los últimos seis meses" loading="lazy"></div></div></article>
 </div></div></section>
 
+ <div class="lib" data-libre>
  <section class="fam" id="familia"><div class="w">
   <h2>Compartir con tu familia no se paga</h2>
   <p class="lead">Uno anota en el súper y el otro lo ve al momento en su teléfono, sea iPhone o Android. Sin plan pago.</p>
@@ -124,8 +125,10 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
   <a class="bt v" href="app.html">Empezar gratis</a>
   <footer><img src="marca/logo-negativo.svg" width="144" height="36" alt="Que Rinda"><span>Hecha en Uruguay por <a href="https://facundoluzardo.com/">Facundo Luzardo</a></span><a href="https://tienda.facundoluzardo.com/">Libros y herramientas</a><a href="privacidad.html">Privacidad</a>
   <small>Versículos tomados de la Santa Biblia, Nueva Traducción Viviente, © Tyndale House Foundation, 2010. Todos los derechos reservados.</small></footer></div></section>
+ </div>
 </main>
 <script src="portada.js"></script>
+<script type="module">import{paradas}from"./paradas.js";paradas()</script>
 <script type="module">
 /* el 3D llega después de que la página ya se ve */
 if(document.createElement("canvas").getContext("webgl2"))(window.requestIdleCallback||setTimeout)(g);
