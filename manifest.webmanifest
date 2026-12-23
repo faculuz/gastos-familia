@@ -4,7 +4,7 @@
   "description": "Anotá los gastos de la familia en segundos y mirá el resumen del mes.",
   "lang": "es-UY",
   "start_url": "./app.html?origen=app",
-  "scope": "./",
+  "scope": "./app.html",
   "id": "./",
   "display": "standalone",
   "orientation": "portrait",

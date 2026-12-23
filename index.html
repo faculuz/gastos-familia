@@ -59,8 +59,7 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
 <article data-parada="1000"><h2>El mes se entiende solo</h2><p class="lead">Cuánto entró, cuánto salió y qué cambió. Comparás meses, años y categorías.</p><div class="ph" data-tel><div class="pt"><img src="capturas/informes.webp" width="780" height="1688" alt="Informes con ingresos y gastos de los últimos seis meses" loading="lazy"></div></div></article>
 </div></div></section>
 
- <div class="lib" data-libre>
- <section class="fam" id="familia"><div class="w">
+ <section data-parada class="fam" id="familia"><div class="w">
   <h2>Compartir con tu familia no se paga</h2>
   <p class="lead">Uno anota en el súper y el otro lo ve al momento en su teléfono, sea iPhone o Android. Sin plan pago.</p>
   <ol class="pas">
@@ -69,7 +68,7 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
    <li><h3>Anoten entre todos</h3><p>Lo que anota uno aparece en el teléfono de todos, al momento.</p><div class="ve"><div class="ph" data-tel><div class="pt"><img src="capturas/inicio.webp" width="780" height="1688" alt="Gastos del mes de toda la familia" loading="lazy"></div></div></div></li>
   </ol></div></section>
 
- <section class="mes"><div class="w"><div class="tx">
+ <section data-parada class="mes"><div class="w"><div class="tx">
    <h2>¿Cuánto podés gastar hoy?</h2>
    <p class="lead">La app reparte lo que queda entre los días que faltan. Probalo con tus números.</p>
    <div class="ctl"><label for="r1"><span>Tope del mes</span><output id="o1" for="r1">$ 56.000</output></label><input type="range" id="r1" min="20000" max="120000" step="1000" value="56000">
@@ -79,7 +78,7 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
   <blockquote><p>No comiences sin calcular el costo.</p><cite>Lucas 14:28</cite></blockquote>
  </div></section>
 
- <section class="dem"><div class="w"><h2>Pensada para la vida real</h2>
+ <section data-parada class="dem"><div class="w"><h2>Pensada para la vida real</h2>
    <dl><div><dt>Gastos fijos</dt><dd>El alquiler se anota solo. La luz te avisa para que pongas el monto.</dd></div>
    <div><dt>Sin señal</dt><dd>Anotás igual y se sube cuando vuelve la conexión.</dd></div>
    <div><dt>Pesos y dólares</dt><dd>Cada cuenta tiene su moneda.</dd></div>
@@ -88,13 +87,13 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
    <div><dt>Excel</dt><dd>Descargás todos tus movimientos cuando quieras.</dd></div></dl>
  </div></section>
 
- <section class="hel"><div class="w"><div class="tx"><h2>Una charla por mes</h2>
+ <section data-parada class="hel"><div class="w"><div class="tx"><h2>Una charla por mes</h2>
    <p class="lead">La app muestra los números. Lo que hacen con ellos lo deciden ustedes. Pegá estas preguntas en la heladera y siéntense a conversar.</p>
    <button class="bt" id="imp" type="button">Imprimir la hoja</button></div>
   <div class="hoja"><h3>Para conversar en familia</h3><ul><li>¿Por qué cosas de este mes le damos gracias a Dios?</li><li>¿En qué gastamos más de lo que pensábamos?</li><li>¿Qué queremos cambiar el mes que viene?</li><li>¿A quién podemos ayudar con lo que tenemos?</li></ul></div>
  </div></section>
 
- <section class="ins" id="instalar"><div class="w"><h2>Ponela en tu teléfono</h2>
+ <section data-parada class="ins" id="instalar"><div class="w"><h2>Ponela en tu teléfono</h2>
   <p class="lead">Se instala desde el navegador, sin pasar por una tienda de apps. Queda con su ícono, como cualquier otra.</p>
   <p id="pi" hidden style="margin-top:28px"><button class="bt v" id="ins" type="button">Instalar Que Rinda ahora</button></p>
   <div class="sel" role="tablist" aria-label="Elegí tu equipo"><button role="tab" id="t-and" aria-controls="p-and" aria-selected="true" type="button">Android</button><button role="tab" id="t-ios" aria-controls="p-ios" aria-selected="false" tabindex="-1" type="button">iPhone</button><button role="tab" id="t-pc" aria-controls="p-pc" aria-selected="false" tabindex="-1" type="button">Computadora</button></div>
@@ -106,7 +105,7 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
    <div class="dib" aria-hidden="true"><div class="nav"><span>querinda.facundoluzardo.com</span><i class="aq"><svg viewBox="0 0 24 24"><path d="M12 4v9M8.5 9.5 12 13l3.5-3.5M4 6v11h16V6M8 21h8"/></svg></i></div></div></div>
  </div></section>
 
- <section class="preg"><div class="w"><h2>Antes de empezar</h2><div class="li">
+ <section data-parada class="preg"><div class="w"><h2>Antes de empezar</h2><div class="li">
   <details><summary>¿Es gratis de verdad?</summary><p>Sí, también compartir con tu familia. No tiene versión paga, publicidad ni funciones bloqueadas.</p></details>
   <details><summary>¿Y si los dos anotamos a la vez, o sin señal?</summary><p>Cada gasto se guarda por separado, así que no se pisan. Sin señal queda en tu teléfono y se sube cuando vuelve la conexión.</p></details>
   <details><summary>¿Dónde se guardan mis datos?</summary><p>Si la usás sin cuenta, solo en tu teléfono. Si creás una cuenta, se guardan en la base de datos de Que Rinda, en Supabase, y se sincronizan entre los teléfonos de tu familia. No se guardan en tu Google Drive ni se conectan con tu banco.</p></details>
@@ -116,16 +115,15 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
   <details><summary>¿Puedo borrar todo?</summary><p>Sí, desde Ajustes, dentro de la app. Antes podés descargar tus movimientos a Excel.</p></details>
  </div></div></section>
 
- <section class="apo" id="apoyar"><div class="w"><div class="tx"><h2>Es gratis, y así va a seguir</h2>
+ <section data-parada class="apo" id="apoyar"><div class="w"><div class="tx"><h2>Es gratis, y así va a seguir</h2>
   <p class="lead">Si te sirve y querés ayudar a mantenerla, podés donar el monto que quieras. No cambia nada en tu cuenta.</p></div>
   <div class="bts"><a class="bt" href="https://link.mercadopago.com.uy/facundoluzardo" target="_blank" rel="noopener">Donar con Mercado Pago</a><a class="bt" href="https://www.paypal.com/paypalme/facundoluz" target="_blank" rel="noopener">Donar con PayPal</a></div>
  </div></section>
 
- <section class="fin"><div class="w"><blockquote><p>Así que, sea que coman o beban o cualquier otra cosa que hagan, háganlo todo para la gloria de Dios.</p><cite>1 Corintios 10:31</cite></blockquote>
+ <section data-parada class="fin"><div class="w"><blockquote><p>Así que, sea que coman o beban o cualquier otra cosa que hagan, háganlo todo para la gloria de Dios.</p><cite>1 Corintios 10:31</cite></blockquote>
   <a class="bt v" href="app.html">Empezar gratis</a>
   <footer><img src="marca/logo-negativo.svg" width="144" height="36" alt="Que Rinda"><span>Hecha en Uruguay por <a href="https://facundoluzardo.com/">Facundo Luzardo</a></span><a href="https://tienda.facundoluzardo.com/">Libros y herramientas</a><a href="privacidad.html">Privacidad</a>
   <small>Versículos tomados de la Santa Biblia, Nueva Traducción Viviente, © Tyndale House Foundation, 2010. Todos los derechos reservados.</small></footer></div></section>
- </div>
 </main>
 <script src="portada.js"></script>
 <script type="module">import{paradas}from"./paradas.js";paradas()</script>
