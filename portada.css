@@ -74,7 +74,8 @@ cite{display:block;font-style:normal;font-weight:700}
 .rec{padding:0;background:var(--c,#ff7a61);transition:background .5s}
 .rec .w{position:relative}
 .esc{position:sticky;top:0;height:100vh;height:100svh;margin-left:48%;display:grid;place-items:center;perspective:1500px;z-index:1}
-.gi{transform-style:preserve-3d;transform:rotateX(6deg) rotateY(-24deg) rotateZ(3deg)}.gi .ph{--s:.84}
+.duo.fuera iframe{visibility:hidden}
+.gi{will-change:transform;transform-style:preserve-3d;transform:rotateX(6deg) rotateY(-24deg) rotateZ(3deg)}.gi .ph{--s:.84}
 .gi .pt img{visibility:hidden}.gi .pt img.on{visibility:visible}
 .ps{margin-top:-100vh;margin-top:-100svh}.ps article{min-height:100vh;min-height:100svh;display:grid;align-content:center;width:46%}.ps .ph{display:none}
 .ps h2{font-size:clamp(42px,6vw,88px)}.ps .lead{margin-top:28px;font-weight:600}

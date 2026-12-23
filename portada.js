@@ -13,7 +13,7 @@ all('[data-tel]').forEach(function(p){var pt=p.querySelector('.pt'),h='',i,N=toc
 
 /* La app real en los dos teléfonos: aislada, con datos de ejemplo (ver demo-telefono.js). */
 var tel={},mano=false,duo=$('duo'),visto=true;
-vigila(duo,function(v){visto=v;if(!v)all('.tl.uso').forEach(function(t){t.classList.remove('uso')})});
+vigila(duo,function(v){visto=v;duo.classList.toggle('fuera',!v);if(!v)all('.tl.uso').forEach(function(t){t.classList.remove('uso')})});
 all('.tl').forEach(function(t){var o=tel[t.dataset.q]={el:t,ph:t.querySelector('.ph')};t.insertAdjacentHTML('beforeend','<div class="so"></div>');o.pt=t.querySelector('.pt');
  if(toca){o.pt.insertAdjacentHTML('beforeend','<button class="tap" type="button" aria-label="Usar el teléfono de '+t.dataset.q+'"><span>Tocá para usarla</span></button>');
   o.pt.lastChild.onclick=function(){if(!o.lista)return;mano=true;all('.tl.uso').forEach(function(x){x.classList.remove('uso');x.querySelector('.tap').style.display=''});t.classList.add('uso');this.style.display='none'}}});
@@ -41,8 +41,9 @@ if(!quieto&&matchMedia('(hover:hover)').matches)document.querySelector('.hero').
 
 /* recorrido: una vuelta completa entre pantalla y pantalla */
 var rec=$('rec'),gi=$('gi'),im=all('.pt img',gi),CO=['#ff7a61','#7cc8ee','#00d680','#b9adff'],pend=0;
-function gira(){pend=0;var b=rec.getBoundingClientRect(),H=innerHeight,p=Math.max(0,Math.min(3,-b.top/H)),n=Math.floor(p),f=p-n,t=Math.max(0,Math.min(1,(f-.22)/.56)),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,i=Math.min(3,n+(e>=.5?1:0));
- if(quieto)e=0;gi.style.transform='rotateX(6deg) rotateY('+(-24+(n+e)*360+(f-.5)*0).toFixed(2)+'deg) rotateZ('+(3-Math.sin(e*Math.PI)*8).toFixed(2)+'deg)';im.forEach(function(x,k){x.classList.toggle('on',k===i)});rec.style.setProperty('--c',CO[i])}
+var gp='',ci=-1;
+function gira(){pend=0;var b=rec.getBoundingClientRect(),H=innerHeight;if(gp&&(b.top>H*1.5||b.bottom<-H*.5))return;var p=Math.max(0,Math.min(3,-b.top/H)),n=Math.floor(p),f=p-n,t=Math.max(0,Math.min(1,(f-.22)/.56)),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,i=Math.min(3,n+(e>=.5?1:0));
+ if(quieto)e=0;var g='rotateX(6deg) rotateY('+(-24+(n+e)*360+(f-.5)*0).toFixed(2)+'deg) rotateZ('+(3-Math.sin(e*Math.PI)*8).toFixed(2)+'deg)';if(g!==gp)gi.style.transform=gp=g;if(i!==ci){ci=i;im.forEach(function(x,k){x.classList.toggle('on',k===i)});rec.style.setProperty('--c',CO[i])}}
 addEventListener('scroll',function(){if(!pend)pend=requestAnimationFrame(gira)},{passive:true});addEventListener('resize',gira);
 var cabe=function(){gi.firstElementChild.style.setProperty('--s',Math.min(.86,(innerHeight-70)/900,innerWidth*.4/430).toFixed(3))};cabe();addEventListener('resize',cabe);gira();
 
