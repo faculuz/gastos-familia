@@ -30,63 +30,61 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
 <link rel="stylesheet" href="portada.css">
 </head>
 <body>
-<header class="hero"><div class="w">
+<header class="hero"><canvas id="cm" aria-hidden="true"></canvas><div class="w">
  <div class="top"><a href="./?info"><img src="marca/logo-tinta.svg" width="160" height="40" alt="Que Rinda"></a><nav aria-label="Principal"><a href="#familia">En familia</a><a href="#instalar">Instalarla</a><a href="app.html">Entrar</a></nav></div>
  <div class="in"><div class="tx">
    <h1>Que la plata rinda.</h1>
    <p class="lead">La app gratuita para que toda la familia lleve las mismas cuentas y administre bien lo que Dios le confía.</p>
    <div class="bts"><a class="bt" href="app.html">Empezar gratis</a><a class="ln" href="#instalar">Cómo instalarla</a></div>
    <small>Podés probarla sin crear una cuenta.</small></div>
-  <div class="duo" role="group" aria-label="Demostración: tocá un gasto en un teléfono y aparece en los dos">
-   <p class="pis" aria-hidden="true">Tocá un gasto en un teléfono y miralo aparecer en el otro.</p>
-   <div class="fo" data-q="Ana"><header><i aria-hidden="true">A</i><span><span class="la">Teléfono de </span>Ana</span></header>
-     <div class="don"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><div>Gastos del mes<b></b></div></div>
-     <div class="ap"><button type="button" data-n="Súper" data-m="1280" data-c="0">Súper<span>$ 1.280</span></button><button type="button" data-n="Farmacia" data-m="640" data-c="4">Farmacia<span>$ 640</span></button></div>
-     <ul class="mv"></ul></div>
-   <div class="fo" data-q="Diego"><header><i aria-hidden="true">D</i><span><span class="la">Teléfono de </span>Diego</span></header>
-     <div class="don"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><div>Gastos del mes<b></b></div></div>
-     <div class="ap"><button type="button" data-n="Nafta" data-m="1500" data-c="3">Nafta<span>$ 1.500</span></button><button type="button" data-n="Feria" data-m="450" data-c="0">Feria<span>$ 450</span></button></div>
-     <ul class="mv"></ul></div>
+  <div class="duo" id="duo" role="group" aria-label="La app funcionando en dos teléfonos conectados">
+   <div class="es"><div class="tl a" data-q="Ana"><div class="ph" data-tel><div class="pt"><img src="capturas/inicio.webp" width="780" height="1688" alt="La app en el teléfono de Ana, con los gastos del mes"></div></div></div>
+   <div class="tl d" data-q="Diego"><div class="ph" data-tel><div class="pt"><img src="capturas/movimientos.webp" width="780" height="1688" alt="La app en el teléfono de Diego, con la lista de movimientos"></div></div></div></div>
+   <p class="pis" id="pis">Es la app de verdad, con datos de ejemplo. Anotá un gasto en un teléfono y mirá el otro.</p>
    <p class="vh" id="av" aria-live="polite"></p>
   </div></div>
 </div></header>
 <main>
- <section class="fe"><div class="w">
+ <section class="fe"><canvas id="cp" aria-hidden="true"></canvas><div class="w">
   <blockquote><p>La tierra es del Señor y todo lo que hay en ella; el mundo y todos sus habitantes le pertenecen.</p><cite>Salmo 24:1</cite></blockquote>
   <div class="med"><h2>Administrar también es adorar</h2><div>
    <p>El sueldo, la casa y la comida de cada día vienen de la mano de Dios, y él nos confía su cuidado. Por eso un presupuesto no es solo una cuenta: es una manera de reconocer de quién es todo.</p>
    <p>Llevar los gastos al día no nos hace más aceptos delante de Dios. Eso ya lo hizo Cristo. Y porque fuimos recibidos por gracia, podemos mirar nuestros números sin culpa ni miedo, corregir lo que haga falta y dar con alegría.</p></div></div>
  </div></section>
 
+ <section class="rec" id="rec" aria-label="Recorrido por la app"><div class="w"><div class="esc" aria-hidden="true"><div class="gi" id="gi"><div class="ph" data-tel><div class="pt"><img src="capturas/anotar.webp" width="780" height="1688" alt="" loading="lazy"><img src="capturas/movimientos.webp" width="780" height="1688" alt="" loading="lazy"><img src="capturas/presupuesto.webp" width="780" height="1688" alt="" loading="lazy"><img src="capturas/informes.webp" width="780" height="1688" alt="" loading="lazy"></div></div></div></div>
+  <div class="ps"><article><h2>Anotar un gasto lleva segundos</h2><p class="lead">Ponés el monto, elegís la categoría y listo. El teclado también suma, por si juntás varios tickets.</p><div class="ph" data-tel><div class="pt"><img src="capturas/anotar.webp" width="780" height="1688" alt="Pantalla para anotar un gasto de $ 1.280" loading="lazy"></div></div></article>
+<article><h2>Cada gasto, a la vista</h2><p class="lead">Qué fue, cuánto y quién lo hizo. Buscás “farmacia” y aparecen todas.</p><div class="ph" data-tel><div class="pt"><img src="capturas/movimientos.webp" width="780" height="1688" alt="Lista de movimientos del mes, día por día" loading="lazy"></div></div></article>
+<article><h2>Te avisa antes de que te pases</h2><p class="lead">Un tope para la comida, otro para las salidas. De un vistazo sabés cuál viene bien y cuál hay que aflojar.</p><div class="ph" data-tel><div class="pt"><img src="capturas/presupuesto.webp" width="780" height="1688" alt="Presupuesto del mes por categoría" loading="lazy"></div></div></article>
+<article><h2>El mes se entiende solo</h2><p class="lead">Cuánto entró, cuánto salió y qué cambió. Comparás meses, años y categorías.</p><div class="ph" data-tel><div class="pt"><img src="capturas/informes.webp" width="780" height="1688" alt="Informes con ingresos y gastos de los últimos seis meses" loading="lazy"></div></div></article>
+</div></div></section>
+
  <section class="fam" id="familia"><div class="w">
   <h2>Compartir con tu familia no se paga</h2>
   <p class="lead">Uno anota en el súper y el otro lo ve al momento en su teléfono, sea iPhone o Android. Sin plan pago.</p>
   <ol class="pas">
-   <li><h3>Creá tu familia</h3><p>La app te da un código de invitación.</p><div class="di cod">Código para unirse<b>K7MPQ-4RT2X</b></div></li>
-   <li><h3>Mandá el código</h3><p>Cada persona entra con su cuenta y lo escribe una sola vez.</p><div class="di msj">Unite a «Familia de Ana» en Que Rinda: querinda.facundoluzardo.com. Código: <b>K7MPQ-4RT2X</b></div></li>
-   <li><h3>Anoten entre todos</h3><p>Todos ven qué se gastó, en qué y quién lo hizo.</p><div class="di lis"><div><span>Cuadernos<small>Hijos, Diego</small></span><b>$ 3.360</b></div><div><span>Farmacia<small>Salud, Ana</small></span><b>$ 1.800</b></div><div><span>Nafta<small>Coche, Diego</small></span><b>$ 6.070</b></div></div></li>
+   <li><h3>Creá tu familia</h3><p>La app te da un código de invitación.</p><div class="ve"><div class="ph" data-tel><div class="pt"><img src="capturas/familia.webp" width="780" height="1688" alt="Código de invitación en la pantalla Familia" loading="lazy"></div></div></div></li>
+   <li><h3>Mandá el código</h3><p>Cada persona entra con su cuenta y lo escribe una sola vez.</p><div class="ve"><div class="ph" data-tel><div class="pt"><img src="capturas/unirse.webp" width="780" height="1688" alt="Pantalla para unirse a una familia con el código" loading="lazy"></div></div><div class="msj">Unite a la familia de Ana en Que Rinda. Código: <b>K7MPQ-4RT2X</b></div></div></li>
+   <li><h3>Anoten entre todos</h3><p>Lo que anota uno aparece en el teléfono de todos, al momento.</p><div class="ve"><div class="ph" data-tel><div class="pt"><img src="capturas/inicio.webp" width="780" height="1688" alt="Gastos del mes de toda la familia" loading="lazy"></div></div></div></li>
   </ol></div></section>
 
  <section class="mes"><div class="w"><div class="tx">
    <h2>¿Cuánto podés gastar hoy?</h2>
-   <p class="lead">Ponés un tope para comida, facturas, salidas u ofrenda. La app reparte lo que queda entre los días que faltan.</p>
-   <div class="dias" role="img" aria-label="Un mes de 31 días: pasaron 21 y quedan 10"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i></div>
-   <div class="ley"><span>Ya gastaste $ 48.040</span><span>10 días de $ 796</span></div>
-   <blockquote><p>No comiences sin calcular el costo.</p><cite>Lucas 14:28</cite></blockquote></div>
-  <div class="im"><img class="tel" src="capturas/presupuesto.webp" width="640" height="1385" alt="Presupuesto del mes en la app, con lo que queda en cada categoría" loading="lazy"></div>
+   <p class="lead">La app reparte lo que queda entre los días que faltan. Probalo con tus números.</p>
+   <div class="ctl"><label for="r1"><span>Tope del mes</span><output id="o1" for="r1">$ 56.000</output></label><input type="range" id="r1" min="20000" max="120000" step="1000" value="56000">
+    <label for="r2"><span>Ya gastaron</span><output id="o2" for="r2">$ 38.000</output></label><input type="range" id="r2" min="0" max="120000" step="500" value="38000"></div>
+   <p class="hoy" aria-live="polite"><b id="xh">$ 2.000</b><span id="xt">por día, hasta fin de mes</span></p></div>
+  <div class="cal" aria-hidden="true"><div class="pl" id="pl"></div></div>
+  <blockquote><p>No comiences sin calcular el costo.</p><cite>Lucas 14:28</cite></blockquote>
  </div></section>
 
- <section class="dem"><div class="w">
-  <div class="vi"><video class="tel" id="vid" width="600" height="1298" muted playsinline loop preload="none" poster="capturas/demo.webp" aria-label="Demostración: se anota un gasto de comida y se revisa el presupuesto del mes"><source src="capturas/demo.mp4" type="video/mp4"></video></div>
-  <div class="tx"><h2>Anotar un gasto lleva segundos</h2>
-   <p class="lead">Ponés el monto y elegís la categoría. El teclado también suma, por si juntás varios tickets.</p>
-   <button class="bt vb" id="vb" type="button" aria-controls="vid">Ver la demostración</button>
+ <section class="dem"><div class="w"><h2>Pensada para la vida real</h2>
    <dl><div><dt>Gastos fijos</dt><dd>El alquiler se anota solo. La luz te avisa para que pongas el monto.</dd></div>
    <div><dt>Sin señal</dt><dd>Anotás igual y se sube cuando vuelve la conexión.</dd></div>
    <div><dt>Pesos y dólares</dt><dd>Cada cuenta tiene su moneda.</dd></div>
-   <div><dt>Informes</dt><dd>Compará meses, años y categorías.</dd></div>
+   <div><dt>Para toda la familia</dt><dd>Funciona en iPhone, Android y computadora.</dd></div>
    <div><dt>¿Venís de Monefy?</dt><dd>Importás tu archivo y seguís con tu historial.</dd></div>
-   <div><dt>Excel</dt><dd>Descargás todos tus movimientos cuando quieras.</dd></div></dl></div>
+   <div><dt>Excel</dt><dd>Descargás todos tus movimientos cuando quieras.</dd></div></dl>
  </div></section>
 
  <section class="hel"><div class="w"><div class="tx"><h2>Una charla por mes</h2>
@@ -128,5 +126,10 @@ if(/[?&](code|error|v|origen)=/.test(q)||/(access_token|error)=/.test(h)||(!/[?&
   <small>Versículos tomados de la Santa Biblia, Nueva Traducción Viviente, © Tyndale House Foundation, 2010. Todos los derechos reservados.</small></footer></div></section>
 </main>
 <script src="portada.js"></script>
+<script type="module">
+/* el 3D llega después de que la página ya se ve */
+if(document.createElement("canvas").getContext("webgl2"))(window.requestIdleCallback||setTimeout)(g);
+async function g(){try{const m=await import("./portada-3d.js");m.planeta(document.getElementById("cp"));window.monedas=m.monedas(document.getElementById("cm"))}catch(e){}}
+</script>
 </body>
 </html>

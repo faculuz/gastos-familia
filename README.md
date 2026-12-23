@@ -7,7 +7,7 @@ App web instalable (PWA) para anotar gastos e ingresos de la familia, con cuenta
 - Se publica con GitHub Pages desde la rama `main`.
 - `index.html` es la portada (landing) y `app.html` es la app. Quien ya usa la app pasa directo de la portada a la app; `./?info` muestra siempre la portada. `conoce.html` solo redirige.
 - `privacidad.html` es la política de privacidad. Usa `paginas.css`, igual que el manual de marca. La portada tiene sus propios `portada.css` y `portada.js`.
-- `capturas/` tiene las imágenes y el video de demostración, con datos inventados.
+- `capturas/` tiene pantallas reales de la app con datos inventados. En la portada, los dos primeros teléfonos muestran la app funcionando (`demo-telefono.js`) y el 3D sale de `fuente/`.
 - El borrado de cuenta necesita la función `eliminar_cuenta()` de `supabase/migrations/`: aplicarla antes de publicar.
 - `marca.html` es el manual de marca; los logos están en `marca/`.
 - `correo/acceso.html` es el correo con el código de entrada (se pega en Supabase). `CNAME` define la dirección pública.
