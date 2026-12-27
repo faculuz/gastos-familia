@@ -55,15 +55,19 @@ const applyTheme=()=>{document.documentElement.dataset.theme=ui.theme;const C=['
 /* sincronización: cola de cambios que sube cuando hay conexión */
 const pend=()=>outbox.reduce((n,o)=>n+(o.op==='bulk'?o.ids.length:1),0);
 const statusTxt=()=>{if(mode!=='cloud')return setSync(false,'En este equipo');const k=pend();if(!navigator.onLine)return setSync(false,k?`Sin conexión · ${k}`:'Sin conexión');setSync(!k,k?`Subiendo ${k.toLocaleString('es-UY')}`:'Al día')};
+/* Fallas pasajeras (sin red, sesión vencida, servidor caído): el cambio queda en la cola. Solo se descarta lo que la base rechaza. */
+const pasajera=r=>!r.status||[401,408,429].includes(r.status)||r.status>=500;
+/* Sin sesión vigente el servidor contesta «vacío» o «listo» sin hacer nada: leer borraría la copia de este equipo y subir perdería los borrados. */
+const conSesion=async()=>!!me&&!!(await sb.auth.getSession()).data.session;
 const flush=async()=>{if(mode!=='cloud'||flushing||!navigator.onLine)return statusTxt();flushing=true;statusTxt();
-  try{while(outbox.length){const op=outbox[0];let r;
+  try{while(outbox.length&&await conSesion()){const op=outbox[0];let r;
     if(op.op==='put')r=await sb.from('movimientos').upsert({id:op.id,familia_id:fam.id,...op.m,editado:op.m.editado||null,creado:op.m.creado||new Date().toISOString()});
     else if(op.op==='del')r=await sb.from('movimientos').delete().eq('id',op.id).eq('familia_id',fam.id);
     else if(op.op==='bulk'){const ids=op.ids.slice(0,400),rows=ids.filter(id=>movs[id]).map(id=>({id,familia_id:fam.id,...movs[id],editado:movs[id].editado||null,creado:movs[id].creado||new Date().toISOString()}));
-      r=rows.length?await sb.from('movimientos').upsert(rows):{};if(r.error&&/fetch|network|Failed|timeout/i.test(r.error.message||''))break;if(r.error)toast('Parte de la importación no se pudo guardar: '+r.error.message);
+      r=rows.length?await sb.from('movimientos').upsert(rows):{};if(r.error&&pasajera(r))break;if(r.error)toast('Parte de la importación no se pudo guardar: '+r.error.message);
       op.ids=op.ids.slice(ids.length);if(op.ids.length){persist();statusTxt();continue}r={}}
     else r=await sb.from('familias').update({ajustes:op.c}).eq('id',fam.id);
-    if(r.error){if(/fetch|network|Failed|timeout/i.test(r.error.message||''))break;toast('Un cambio no se pudo guardar: '+r.error.message)}
+    if(r.error){if(pasajera(r))break;toast('Un cambio no se pudo guardar: '+r.error.message)}
     outbox.shift();persist()}}catch(e){}finally{flushing=false;statusTxt();renderList()}};
 const queue=op=>{outbox=outbox.filter(o=>op.op==='cfg'?o.op!=='cfg':o.id!==op.id);outbox.push(op);persist();flush()};
 addEventListener('online',flush);addEventListener('offline',statusTxt);
@@ -81,7 +85,7 @@ const pullNew=async()=>{const d0=lsGet('gf.desde.'+fam.id,null);
   const[d,c]=await Promise.all([allMovs(d0.ok?d0.m:new Date(new Date(d0.m)-15000).toISOString(),d0.ok),sb.from('movimientos').select('id',{count:'exact',head:true}).eq('familia_id',fam.id)]);
   if(d.error||c.error||outbox.length)return null;const n={...movs};for(const r of d.data)n[r.id]=clean(r);
   return Object.keys(n).length===c.count?{n,rows:d.data}:null};
-const pull=async()=>{if(mode!=='cloud'||!navigator.onLine)return;const fid=fam.id,t0=Date.now();
+const pull=async()=>{if(mode!=='cloud'||!navigator.onLine||!await conSesion()||mode!=='cloud')return;const fid=fam.id,t0=Date.now();
   const[fr,inc]=await Promise.all([sb.from('familias').select('*').eq('id',fid).maybeSingle(),pullNew()]);
   let n=inc?.n,rows=inc?.rows;
   if(!inc){const mr=await allMovs();if(mr.data){rows=mr.data;n={};for(const r of rows)n[r.id]=clean(r)}}
@@ -825,7 +829,8 @@ else{sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{pers
   const fid=lsGet('gf.fam',null),cached=fid?lsGet('gf.nube.'+fid,null):null;
   if(cached?.fam){mode='cloud';fam=cached.fam;authSettled=true;restore();render();statusTxt();checkShortcut()}else{startLocal(false);setSync(false,'Conectando…')}
   let started=false;
-  sb.auth.onAuthStateChange((ev,session)=>{me=session?.user||null;if(ev==='SIGNED_OUT'){started=false;return}
+  sb.auth.onAuthStateChange((ev,session)=>{me=session?.user||null;if(ev==='SIGNED_OUT'){started=false;authSettled=true;gate('login');return}
     if(me&&!started){started=true;if(/[?&]code=|access_token/.test(location.href))history.replaceState(null,'',location.pathname);setTimeout(afterLogin,0)}
-    else if(!me&&ev==='INITIAL_SESSION'){authSettled=true;gate('login');if(/[?&#]error=/.test(location.href)){history.replaceState(null,'',location.pathname);toast('No se pudo entrar. Probá de nuevo.')}}})}
+    else if(me&&ev==='TOKEN_REFRESHED')setTimeout(()=>{flush();pull()},0);
+    else if(!me&&ev==='INITIAL_SESSION'){/* sesión guardada pero sin red para renovarla: se sigue con la copia de este equipo */if(mode==='cloud'&&Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k)))return;authSettled=true;gate('login');if(/[?&#]error=/.test(location.href)){history.replaceState(null,'',location.pathname);toast('No se pudo entrar. Probá de nuevo.')}}})}
 }
